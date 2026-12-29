@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PgaStream Authentication — Complete High-Level Design (HLD)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b101d;
+      --card: #121a2d;
+      --card-border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.14);
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: rgba(255, 255, 255, 0.08);
+      --secondary-foreground: #e2e8f0;
+      --success: #34d399;
+    }
+    body {
+      font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+    .step-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .svg-node rect {
+      fill: #121a2d;
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 1.5;
+      transition: all 0.25s ease;
+    }
+    .svg-node.lit rect {
+      fill: #172747;
+      stroke: #60a5fa;
+      stroke-width: 2.2;
+      filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.45));
+    }
+    .svg-edge path {
+      stroke: rgba(148, 163, 184, 0.28);
+      stroke-width: 2;
+      fill: none;
+      transition: all 0.25s ease;
+    }
+    .svg-edge text {
+      fill: #64748b;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: fill 0.25s ease;
+    }
+    .svg-edge.lit path {
+      stroke: #38bdf8;
+      stroke-width: 2.8;
+      stroke-dasharray: 7 5;
+      animation: dashFlow 0.9s linear infinite;
+    }
+    .svg-edge.lit text {
+      fill: #e0f2fe;
+      font-weight: 600;
+    }
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased p-0 m-0">
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col gap-3 border-b border-[var(--card-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-[var(--card-border)] bg-[var(--card)] px-3 py-1 text-xs font-medium text-[var(--muted-foreground)]">
+          <span class="size-2 rounded-full bg-[var(--success)]"></span>
+          PgaStream OTT System Design • Visual HLD &amp; Connection Map
+        </div>
+        <h1 class="mt-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
+          Complete Authentication Architecture (HLD)
+        </h1>
+        <p class="mt-1 text-sm text-[var(--muted-foreground)]">
+          Har box aur connecting arrow dikhata hai ki Next.js, Nginx, Fastify, Bloom Filter, Redis, MongoDB, Google OAuth, aur Nodemailer aapas me kaise jude hain.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Frontend :3001</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Nginx :80</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Fastify :3000</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Redis :6379</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">MongoDB :27017</span>
+      </div>
+    </header>
+
+    <!-- Visual Interactive SVG Architecture Connection Diagram -->
+    <section class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">1. Visual Component Connection Diagram</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Neeche Flow Explorer me kisi bhi step par click karein — us step ke active arrows aur services yahan live glow karenge.
+          </p>
+        </div>
+        <span id="active-actor-badge" class="rounded-md border border-[var(--card-border)] bg-[var(--background)] px-2.5 py-1 text-xs font-mono text-sky-300">
+          Ready
+        </span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[#080d18] p-2">
+        <svg viewBox="0 0 1120 430" class="w-full min-w-[820px] h-auto select-none" role="img" aria-label="PgaStream Authentication Component Connection Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-lit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+
+          <!-- Connecting Edges -->
+          <!-- Client -> Nginx -->
+          <g id="edge-client-gw" class="svg-edge">
+            <path d="M 215 190 L 295 190" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="255" y="178" text-anchor="middle">HTTP / JWT</text>
+          </g>
+
+          <!-- Nginx -> Fastify -->
+          <g id="edge-gw-api" class="svg-edge">
+            <path d="M 435 190 L 505 190" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="470" y="178" text-anchor="middle">Proxy</text>
+          </g>
+
+          <!-- Client -> Google -->
+          <g id="edge-client-google" class="svg-edge">
+            <path d="M 120 250 L 120 335 L 285 335" marker-end="url(#arrow)" />
+            <text x="202" y="325" text-anchor="middle">OAuth Redirect</text>
+          </g>
+
+          <!-- Google -> Fastify -->
+          <g id="edge-google-api" class="svg-edge">
+            <path d="M 475 335 L 605 335 L 605 262" marker-end="url(#arrow)" />
+            <text x="545" y="352" text-anchor="middle">Callback code + token</text>
+          </g>
+
+          <!-- Fastify -> Bloom Filter -->
+          <g id="edge-api-bloom" class="svg-edge">
+            <path d="M 705 145 L 820 82" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="748" y="96" text-anchor="middle">L1 Check + SETBIT</text>
+          </g>
+
+          <!-- Fastify -> Redis -->
+          <g id="edge-api-redis" class="svg-edge">
+            <path d="M 710 190 L 820 190" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="765" y="178" text-anchor="middle">OTP / ZSET / RT</text>
+          </g>
+
+          <!-- Fastify -> MongoDB -->
+          <g id="edge-api-mongo" class="svg-edge">
+            <path d="M 705 235 L 820 296" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="752" y="284" text-anchor="middle">CRUD Users</text>
+          </g>
+
+          <!-- MongoDB -> Bloom Startup Hydration -->
+          <g id="edge-mongo-bloom" class="svg-edge">
+            <path d="M 1055 280 C 1095 220, 1095 140, 1055 82" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+            <text x="1068" y="186" text-anchor="middle" transform="rotate(-90 1068 186)">Startup Hydrate</text>
+          </g>
+
+          <!-- Fastify -> Nodemailer -->
+          <g id="edge-api-mail" class="svg-edge">
+            <path d="M 650 262 L 650 375 L 820 375" marker-end="url(#arrow)" />
+            <text x="735" y="366" text-anchor="middle">Send 6-Digit OTP</text>
+          </g>
+
+          <!-- Nodes -->
+          <!-- Client: Next.js -->
+          <g id="node-browser" class="svg-node">
+            <rect x="25" y="128" width="190" height="122" rx="14" />
+            <text x="43" y="154" fill="#60a5fa" font-size="11" font-weight="700">FRONTEND (:3001)</text>
+            <text x="43" y="177" fill="#f8fafc" font-size="15" font-weight="700">Next.js 16 App</text>
+            <text x="43" y="199" fill="#94a3b8" font-size="12">• /login, /signup, /myspace</text>
+            <text x="43" y="217" fill="#94a3b8" font-size="12">• SplitOTP + Sonner</text>
+            <text x="43" y="235" fill="#94a3b8" font-size="12">• Reverse Auth Guard</text>
+          </g>
+
+          <!-- Nginx Gateway -->
+          <g id="node-gw" class="svg-node">
+            <rect x="295" y="145" width="140" height="90" rx="14" />
+            <text x="312" y="170" fill="#38bdf8" font-size="11" font-weight="700">GATEWAY (:80)</text>
+            <text x="312" y="193" fill="#f8fafc" font-size="14" font-weight="700">Nginx Proxy</text>
+            <text x="312" y="214" fill="#94a3b8" font-size="12">Routing &amp; Scale</text>
+          </g>
+
+          <!-- Fastify API + Argon2id -->
+          <g id="node-api" class="svg-node">
+            <rect x="505" y="118" width="205" height="144" rx="14" />
+            <text x="523" y="144" fill="#a78bfa" font-size="11" font-weight="700">BACKEND API (:3000)</text>
+            <text x="523" y="167" fill="#f8fafc" font-size="15" font-weight="700">Fastify + AuthService</text>
+            <text x="523" y="189" fill="#94a3b8" font-size="12">• routes → schema → ctrl</text>
+            <text x="523" y="207" fill="#94a3b8" font-size="12">• Argon2id (64MB C++)</text>
+            <text x="523" y="225" fill="#94a3b8" font-size="12">• requireAuth Guard</text>
+            <text x="523" y="243" fill="#94a3b8" font-size="12">• Swagger Docs (/docs)</text>
+          </g>
+
+          <!-- L1 Bloom Filter -->
+          <g id="node-bloom" class="svg-node">
+            <rect x="820" y="28" width="235" height="84" rx="14" />
+            <text x="838" y="52" fill="#f472b6" font-size="11" font-weight="700">L1 EMAIL SHIELD (0.1ms)</text>
+            <text x="838" y="74" fill="#f8fafc" font-size="14" font-weight="700">Redis Bloom Filter</text>
+            <text x="838" y="94" fill="#94a3b8" font-size="12">128 KB BitMap • 3 SHA-256 bits</text>
+          </g>
+
+          <!-- Redis State -->
+          <g id="node-redis" class="svg-node">
+            <rect x="820" y="135" width="235" height="108" rx="14" />
+            <text x="838" y="159" fill="#fbbf24" font-size="11" font-weight="700">DOCKER REDIS (:6379)</text>
+            <text x="838" y="181" fill="#f8fafc" font-size="14" font-weight="700">Ephemeral State Store</text>
+            <text x="838" y="201" fill="#94a3b8" font-size="12">• pending_signup &amp; otp (5m TTL)</text>
+            <text x="838" y="219" fill="#94a3b8" font-size="12">• devices ZSET LRU + bl:jti</text>
+            <text x="838" y="235" fill="#94a3b8" font-size="11">Policy: volatile-lru</text>
+          </g>
+
+          <!-- MongoDB -->
+          <g id="node-mongo" class="svg-node">
+            <rect x="820" y="262" width="235" height="84" rx="14" />
+            <text x="838" y="286" fill="#34d399" font-size="11" font-weight="700">DOCKER MONGODB (:27017)</text>
+            <text x="838" y="308" fill="#f8fafc" font-size="14" font-weight="700">pgastream.users DB</text>
+            <text x="838" y="328" fill="#94a3b8" font-size="12">Unique Email + ID • 5 Profiles</text>
+          </g>
+
+          <!-- Google OAuth -->
+          <g id="node-google" class="svg-node">
+            <rect x="285" y="294" width="190" height="78" rx="14" />
+            <text x="302" y="318" fill="#38bdf8" font-size="11" font-weight="700">EXTERNAL OAUTH</text>
+            <text x="302" y="340" fill="#f8fafc" font-size="14" font-weight="700">Google Identity</text>
+            <text x="302" y="358" fill="#94a3b8" font-size="12">Verified Gmail + Sub ID</text>
+          </g>
+
+          <!-- Nodemailer SMTP -->
+          <g id="node-mail" class="svg-node">
+            <rect x="820" y="360" width="235" height="56" rx="12" />
+            <text x="838" y="383" fill="#fb7185" font-size="11" font-weight="700">MAIL ADAPTER</text>
+            <text x="838" y="402" fill="#f8fafc" font-size="13" font-weight="700">Nodemailer SMTP / Preview</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Interactive Flow Simulator -->
+    <section class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-base font-bold">2. Step-by-Step Interactive Flow Explorer</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Koi bhi flow select karein aur Next / Auto Play dabakar upar ke diagram par live data flow dekhein.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-prev" type="button" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-1.5 text-xs font-medium text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90">
+            ← Prev
+          </button>
+          <button id="btn-next" type="button" class="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
+            Next Step →
+          </button>
+          <button id="btn-play" type="button" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium cursor-pointer hover:opacity-90">
+            Auto Play
+          </button>
+        </div>
+      </div>
+
+      <!-- Flow Tabs -->
+      <div id="flow-tabs" class="flex gap-2 overflow-x-auto pb-1 whitespace-nowrap"></div>
+
+      <!-- Step Cards + Inspector Split -->
+      <div class="grid gap-4 lg:grid-cols-12">
+        <div id="step-list" class="space-y-2.5 lg:col-span-7"></div>
+
+        <aside class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4 lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="detail-badge" class="rounded-md border border-[var(--card-border)] bg-[var(--card)] px-2 py-0.5 text-xs font-mono">
+                STEP 1
+              </span>
+              <span id="detail-route" class="text-xs font-mono text-[var(--primary)]"></span>
+            </div>
+
+            <h3 id="detail-title" class="text-base font-bold"></h3>
+            <p id="detail-hinglish" class="text-sm leading-relaxed text-[var(--muted-foreground)]"></p>
+
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-1.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Behind The Scenes (Key / Operation)
+              </p>
+              <pre id="detail-tech" class="overflow-x-auto text-xs font-mono text-[var(--foreground)] whitespace-pre-wrap"></pre>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3">
+            <p class="text-xs font-semibold text-[var(--muted-foreground)]">Why This Matters in System Design</p>
+            <p id="detail-why" class="mt-1 text-xs leading-relaxed"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Architecture Rules & Redis Key Schema -->
+    <section class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-bold">3. Redis Key &amp; TTL Architecture</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Policy: <code class="font-mono">volatile-lru</code> — sirf TTL keys evict ho sakti hain, Bloom Filter permanent rehta hai.
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Key Pattern</th>
+                <th class="py-2 pr-3">TTL</th>
+                <th class="py-2">Purpose</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)] font-mono">
+              <tr>
+                <td class="py-2 pr-3">pgastream:bf:emails</td>
+                <td class="py-2 pr-3">No TTL</td>
+                <td class="py-2 font-sans">128 KB Bloom BitMap (3 SHA-256 bits/email)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:bf:emails:ready</td>
+                <td class="py-2 pr-3">No TTL</td>
+                <td class="py-2 font-sans">Self-healing marker; triggers MongoDB re-hydrate if missing</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:pending_signup:&lt;email&gt;</td>
+                <td class="py-2 pr-3">300s</td>
+                <td class="py-2 font-sans">Staged Argon2id signup before OTP (prevents DB pollution)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:otp:&lt;email&gt;</td>
+                <td class="py-2 pr-3">300s</td>
+                <td class="py-2 font-sans">SHA-256 OTP hash + attempts counter (max 5)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:rl:otp:&lt;email&gt;</td>
+                <td class="py-2 pr-3">30s</td>
+                <td class="py-2 font-sans">Send/Resend OTP rate limit (1 req / 30s)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:rl:login:&lt;email&gt;</td>
+                <td class="py-2 pr-3">60s</td>
+                <td class="py-2 font-sans">Brute-force protection (max 5 login tries / min)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:devices:&lt;userId&gt;</td>
+                <td class="py-2 pr-3">7d</td>
+                <td class="py-2 font-sans">ZSET LRU eviction (FREE: 1, VIP: 2, PREMIUM: 4)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:rt:&lt;sha256&gt;</td>
+                <td class="py-2 pr-3">7d</td>
+                <td class="py-2 font-sans">Single-use rotated Refresh Token</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:bl:&lt;jti&gt;</td>
+                <td class="py-2 pr-3">Rem. JWT</td>
+                <td class="py-2 font-sans">Access Token revocation blacklist on logout</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:oauth_state / ticket</td>
+                <td class="py-2 pr-3">300s / 60s</td>
+                <td class="py-2 font-sans">CSRF state + one-time JWT exchange ticket</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
+        <h2 class="text-base font-bold">4. Security &amp; Access Rules Matrix</h2>
+        <div class="space-y-2.5 text-xs">
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+            <p class="font-semibold text-sm">Strict Provider Isolation (Google vs Password)</p>
+            <p class="mt-1 text-[var(--muted-foreground)] leading-relaxed">
+              • Email pehle se <code class="font-mono">local</code> (password) se bana hai → Google Login <strong>BLOCK</strong>.<br />
+              • Account <code class="font-mono">google</code> se bana hai → <code class="font-mono">/myspace</code> ya <code class="font-mono">Forgot password?</code> se password set karne par dono login chalte hain!
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+            <p class="font-semibold text-sm">Plan Device Limits &amp; Profiles</p>
+            <div class="mt-2 grid grid-cols-3 gap-2 text-center font-mono">
+              <div class="rounded-lg border border-[var(--card-border)] p-2">
+                <p class="font-bold">FREE</p>
+                <p class="text-[var(--muted-foreground)]">1 Device</p>
+              </div>
+              <div class="rounded-lg border border-[var(--card-border)] p-2">
+                <p class="font-bold">VIP ₹149</p>
+                <p class="text-[var(--muted-foreground)]">2 Devices</p>
+              </div>
+              <div class="rounded-lg border border-[var(--card-border)] p-2">
+                <p class="font-bold">PREMIUM ₹299</p>
+                <p class="text-[var(--muted-foreground)]">4 Devices</p>
+              </div>
+            </div>
+            <p class="mt-2 text-[var(--muted-foreground)]">
+              Limit cross hone par Redis <code class="font-mono">ZREMRANGEBYRANK</code> oldest device ko automatic logout (LRU evict) kar deta hai. Max 5 profiles per account.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-3">
+            <p class="font-semibold text-sm">Startup Hydration &amp; Local Host Fallback</p>
+            <p class="mt-1 text-[var(--muted-foreground)] leading-relaxed">
+              1. <code class="font-mono">bootstrapRedis</code> pehle connect hota hai, phir <code class="font-mono">bootstrapDatabase</code> MongoDB se saare emails Bloom Filter me load karta hai.<br />
+              2. Local Windows par <code class="font-mono">env.ts</code> automatic Docker names (<code class="font-mono">redis</code>/<code class="font-mono">mongodb</code>) ko <code class="font-mono">127.0.0.1</code> par map karta hai.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const FLOWS = [
+      {
+        id: "signup",
+        label: "1. Signup + Pending Redis + OTP",
+        steps: [
+          {
+            title: "User submits Signup Form",
+            route: "UI /signup → POST /api/v1/auth/register",
+            actors: ["browser", "gw", "api"],
+            edges: ["edge-client-gw", "edge-gw-api"],
+            hinglish: "User VesperGlass form par Full Name, Email aur Password submit karta hai. Request Nginx gateway se Fastify backend tak pahunchti hai.",
+            tech: "POST /api/v1/auth/register\nBody: { name, email, password }\nCooldown check: pgastream:rl:otp:<email> (30s)",
+            why: "Same email variations (Rahul vs rahul) normalize hote hain aur OTP spam rukta hai."
+          },
+          {
+            title: "L1 Bloom Filter + MongoDB Conflict Check",
+            route: "emailBloomFilter.mightContain(email)",
+            actors: ["api", "bloom", "mongo"],
+            edges: ["edge-api-bloom", "edge-api-mongo"],
+            hinglish: "Fastify pehle Redis Bloom Filter check karta hai. Agar 0 bits mile toh MongoDB call skip! 1 mile toh MongoDB unique index verify karta hai.",
+            tech: "Redis GETBIT pgastream:bf:emails pos1..3\nIf all 1 → db.users.findOne({ email })\nIf exists → 409 ConflictError",
+            why: "Fake/new emails par unnecessary DB reads (~0.1ms L1 shield) bach jate hain."
+          },
+          {
+            title: "Argon2id Hash + Redis Pending Signup (No DB Write)",
+            route: "pgastream:pending_signup:<email>",
+            actors: ["api", "redis", "mail"],
+            edges: ["edge-api-redis", "edge-api-mail"],
+            hinglish: "Password ko Argon2id (64MB RAM) se hash karke OTP hash ke saath SIRF Redis me 5 min TTL par rakhte hain. Nodemailer email OTP bhejta hai.",
+            tech: "argon2.hash(password, { memoryCost: 65536 })\nRedis SETEX pgastream:pending_signup:<email> 300 {...}\nNodemailer → Send 6-digit OTP",
+            why: "Fake/random emails kabhi MongoDB me save nahi hote (Zero DB Pollution)."
+          },
+          {
+            title: "Verify OTP → MongoDB Create + Write-Through Bloom ADD",
+            route: "POST /api/v1/auth/verify-otp",
+            actors: ["browser", "gw", "api", "redis", "mongo", "bloom"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis", "edge-api-mongo", "edge-api-bloom"],
+            hinglish: "SplitOtpInput me sahi OTP verify hote hi Redis pending key delete hoti hai, MongoDB me verified user banta hai, aur Bloom Filter turant update hota hai!",
+            tech: "crypto.timingSafeEqual(sha256(email:otp), storedHash)\nMongoDB insertOne({ isVerified: true, authProvider: 'local', plan: 'FREE' })\nWrite-Through → SETBIT pgastream:bf:emails",
+            why: "Write-through sync se naya user agle hi moment login kar sakta hai."
+          },
+          {
+            title: "Issue Tokens + Redirect to /",
+            route: "ZSET Device Cap → Main Page (/)",
+            actors: ["redis", "api", "gw", "browser"],
+            edges: ["edge-api-redis", "edge-gw-api", "edge-client-gw"],
+            hinglish: "Redis ZSET me device register hota hai (FREE = 1), JWT + Refresh Token issue hota hai, Sonner toast ke saath user / par redirect ho jata hai.",
+            tech: "ZADD pgastream:devices:<userId> now deviceId\nSETEX pgastream:rt:<sha256(refresh)> 7d\nrouter.replace('/')",
+            why: "Verified session ke bina kabhi access token nahi milta."
+          }
+        ]
+      },
+      {
+        id: "login",
+        label: "2. Manual Login + Mandatory OTP",
+        steps: [
+          {
+            title: "Brute-Force Rate Limit Check",
+            route: "POST /api/v1/auth/login",
+            actors: ["browser", "gw", "api", "redis"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis"],
+            hinglish: "Login par sabse pehle Redis counter check karta hai ki 60 seconds me 5 se zyada attempts toh nahi hue.",
+            tech: "INCR pgastream:rl:login:<email> (TTL 60s)\nIf count > 5 → 429 Too Many Attempts",
+            why: "Brute-force aur credential stuffing attacks ko API par rokna."
+          },
+          {
+            title: "L1 Bloom Filter + MongoDB User Fetch",
+            route: "findUserByEmailWithBloom(email)",
+            actors: ["api", "bloom", "mongo"],
+            edges: ["edge-api-bloom", "edge-api-mongo"],
+            hinglish: "Self-healing Bloom Filter check karta hai; missing mile toh turant 401 aata hai, warna MongoDB se user profile fetch hoti hai.",
+            tech: "ensureHydrated() → GETBIT pgastream:bf:emails\nIf true → db.users.findOne({ email })\nIf !user.passwordHash → Prompt Set Password",
+            why: "Unknown emails par MongoDB + heavy Argon2id work dono bach jate hain."
+          },
+          {
+            title: "Argon2id Verify + Mandatory Email OTP",
+            route: "otpRequired: true",
+            actors: ["api", "redis", "mail"],
+            edges: ["edge-api-redis", "edge-api-mail"],
+            hinglish: "Argon2id C++ thread password verify karta hai. Sahi hone par bhi server hamesha 6-digit mandatory login OTP email karta hai.",
+            tech: "argon2.verify(user.passwordHash, password)\nDEL pgastream:rl:login:<email>\nsendOtp(email, bypassCooldown=true)",
+            why: "Password leak ke baad bhi 2-step OTP bina account secure rehta hai."
+          },
+          {
+            title: "Verify Login OTP + LRU Device Eviction",
+            route: "POST /api/v1/auth/verify-otp → /",
+            actors: ["browser", "gw", "api", "redis", "mongo"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis", "edge-api-mongo"],
+            hinglish: "OTP match hote hi Redis ZSET plan limit check karke oldest device evict karta hai aur naya JWT dekar / par redirect karta hai.",
+            tech: "ZCARD pgastream:devices:<userId>\nIf > maxDevices → ZREMRANGEBYRANK 0 (excess)\nReturn { accessToken, refreshToken }",
+            why: "Plan-based concurrent streaming limits automatically enforce hoti hain."
+          }
+        ]
+      },
+      {
+        id: "google",
+        label: "3. Strict Google OAuth 2.0",
+        steps: [
+          {
+            title: "Start OAuth + Save CSRF State in Redis",
+            route: "GET /api/v1/auth/google",
+            actors: ["browser", "gw", "api", "redis", "google"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis", "edge-client-google"],
+            hinglish: "'Continue with Google' par Fastify random CSRF state Redis me save karke browser ko Google Consent screen par bhejta hai.",
+            tech: "SETEX pgastream:oauth_state:<hex48> 300 '1'\n302 → https://accounts.google.com/o/oauth2/v2/auth",
+            why: "CSRF attack rokna aur GOOGLE_CLIENT_SECRET backend par safe rakhna."
+          },
+          {
+            title: "Callback: Exchange Code & Fetch Verified Profile",
+            route: "GET /api/v1/auth/google/callback",
+            actors: ["google", "api", "redis"],
+            edges: ["edge-google-api", "edge-api-redis"],
+            hinglish: "Google code + state bhejta hai. Backend state verify karke Google se access_token aur verified Gmail profile laata hai.",
+            tech: "GET & DEL pgastream:oauth_state:<state>\nPOST oauth2.googleapis.com/token → GET openidconnect userinfo",
+            why: "Google khud email_verified: true sign karta hai."
+          },
+          {
+            title: "Strict Provider Isolation Check",
+            route: "Bloom + MongoDB Email Check",
+            actors: ["api", "bloom", "mongo"],
+            edges: ["edge-api-bloom", "edge-api-mongo"],
+            hinglish: "Agar email pehle se 'local' password account hai toh Google Login BLOCK! Nayi email par MongoDB user create + Bloom ADD hota hai.",
+            tech: "if (user && user.authProvider !== 'google') → BLOCK\nif (!user) → insertOne({ authProvider: 'google' }) + Bloom ADD",
+            why: "Local accounts ko auto-merge account takeover se bachana."
+          },
+          {
+            title: "One-Time Redis Ticket Exchange",
+            route: "POST /api/v1/auth/google/exchange → /",
+            actors: ["redis", "api", "gw", "browser"],
+            edges: ["edge-api-redis", "edge-gw-api", "edge-client-gw"],
+            hinglish: "60s ke one-time ticket ke through frontend /auth/google/callback JWT exchange karta hai aur / par redirect ho jata hai.",
+            tech: "SETEX pgastream:oauth_ticket:<hex> 60 { user, tokens }\nFrontend POST /google/exchange → router.replace('/')",
+            why: "URL query string aur browser history me JWT leak nahi hota."
+          }
+        ]
+      },
+      {
+        id: "password",
+        label: "4. Set & Reset Password (Hybrid)",
+        steps: [
+          {
+            title: "Google User Check (hasPassword Flag)",
+            route: "GET /api/v1/auth/me",
+            actors: ["browser", "gw", "api", "mongo"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-mongo"],
+            hinglish: "Google account me passwordHash nahi hota, isliye backend safe boolean 'hasPassword: false' /myspace ko bhejta hai.",
+            tech: "toPublicUser(user) → { hasPassword: Boolean(passwordHash) }",
+            why: "Bina hash expose kiye UI ko batana ki password set karna hai."
+          },
+          {
+            title: "Path A: Set Password in /myspace",
+            route: "POST /api/v1/auth/set-password (JWT)",
+            actors: ["browser", "gw", "api", "mongo"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-mongo"],
+            hinglish: "/myspace me 'Sign-in Password' save karne par Argon2id hash MongoDB me store ho jata hai.",
+            tech: "MongoDB updateOne($set: { passwordHash, updatedAt })",
+            why: "Ab ek hi email Google aur Email+Password+OTP dono login chalata hai."
+          },
+          {
+            title: "Path B: Forgot Password via Email OTP",
+            route: "POST /send-otp → POST /reset-password",
+            actors: ["browser", "gw", "api", "redis", "mail", "mongo"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis", "edge-api-mail", "edge-api-mongo"],
+            hinglish: "/login par 'Forgot password?' se 6-digit Email OTP verify karke bhi naya Argon2id password set kiya ja sakta hai.",
+            tech: "POST /send-otp → POST /reset-password { email, otp, newPassword }",
+            why: "Self-service password setup aur recovery path milta hai."
+          }
+        ]
+      },
+      {
+        id: "session",
+        label: "5. Guards, Refresh & Logout",
+        steps: [
+          {
+            title: "requireAuth Middleware (3-Layer Check)",
+            route: "GET /me • POST /profiles • POST /set-password",
+            actors: ["browser", "gw", "api", "redis"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis"],
+            hinglish: "Har protected API par signature verify, Redis jti logout blacklist, aur Redis device ZSET check parallel chalta hai.",
+            tech: "1. jwtVerify()\n2. GET pgastream:bl:<jti>\n3. ZSCORE pgastream:devices:<userId> deviceId",
+            why: "Stateless JWT par bhi instant logout aur device kickout kaam karta hai."
+          },
+          {
+            title: "Refresh Token Rotation",
+            route: "POST /api/v1/auth/refresh",
+            actors: ["browser", "gw", "api", "redis", "mongo"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis", "edge-api-mongo"],
+            hinglish: "Access JWT expire hone par purana Refresh Token delete karke naya Access + Refresh pair issue hota hai.",
+            tech: "DEL pgastream:rt:<oldHash> (Single-use)\nCheck active device → Issue new tokens",
+            why: "Stolen refresh token reuse attack rokne ke liye."
+          },
+          {
+            title: "Shadcn AlertDialog Logout + Reverse Guard",
+            route: "AlertDialog → POST /logout → /login",
+            actors: ["browser", "gw", "api", "redis"],
+            edges: ["edge-client-gw", "edge-gw-api", "edge-api-redis"],
+            hinglish: "Shadcn AlertDialog me 'OK, Log out' dabane par jti blacklist aur device remove hota hai, aur user /login par redirect hota hai.",
+            tech: "SETEX pgastream:bl:<jti> ttl '1'\nZREM pgastream:devices:<userId> deviceId\nrouter.replace('/login')",
+            why: "Logged-in user sirf explicit logout ke baad hi /login par aa sakta hai."
+          }
+        ]
+      }
+    ];
+
+    const ALL_NODES = ["browser", "gw", "api", "bloom", "redis", "mongo", "google", "mail"];
+    const ALL_EDGES = [
+      "edge-client-gw",
+      "edge-gw-api",
+      "edge-client-google",
+      "edge-google-api",
+      "edge-api-bloom",
+      "edge-api-redis",
+      "edge-api-mongo",
+      "edge-mongo-bloom",
+      "edge-api-mail"
+    ];
+
+    let currentFlowIndex = 0;
+    let currentStepIndex = 0;
+    let playTimer = null;
+
+    const tabsEl = document.getElementById("flow-tabs");
+    const stepListEl = document.getElementById("step-list");
+    const detailBadgeEl = document.getElementById("detail-badge");
+    const detailRouteEl = document.getElementById("detail-route");
+    const detailTitleEl = document.getElementById("detail-title");
+    const detailHinglishEl = document.getElementById("detail-hinglish");
+    const detailTechEl = document.getElementById("detail-tech");
+    const detailWhyEl = document.getElementById("detail-why");
+    const actorBadgeEl = document.getElementById("active-actor-badge");
+    const playBtn = document.getElementById("btn-play");
+
+    function render() {
+      const flow = FLOWS[currentFlowIndex];
+      const step = flow.steps[currentStepIndex];
+
+      tabsEl.innerHTML = FLOWS.map((f, idx) => {
+        const active = idx === currentFlowIndex;
+        return `<button type="button" data-flow="${idx}" class="rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer transition ${
+          active
+            ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold"
+            : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        }">${f.label}</button>`;
+      }).join("");
+
+      tabsEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopPlay();
+          currentFlowIndex = Number(btn.dataset.flow);
+          currentStepIndex = 0;
+          render();
+        });
+      });
+
+      stepListEl.innerHTML = flow.steps.map((s, idx) => {
+        const active = idx === currentStepIndex;
+        return `<button type="button" data-step="${idx}" class="w-full text-left rounded-xl border p-3 transition cursor-pointer ${
+          active
+            ? "step-active bg-[var(--background)]"
+            : "border-[var(--card-border)] bg-[var(--background)] opacity-75 hover:opacity-100"
+        }">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono text-[var(--primary)]">Step ${idx + 1} of ${flow.steps.length}</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)] truncate">${s.route}</span>
+          </div>
+          <p class="mt-1 text-sm font-semibold">${s.title}</p>
+        </button>`;
+      }).join("");
+
+      stepListEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopPlay();
+          currentStepIndex = Number(btn.dataset.step);
+          render();
+        });
+      });
+
+      ALL_NODES.forEach((actor) => {
+        const node = document.getElementById("node-" + actor);
+        if (!node) return;
+        node.classList.toggle("lit", step.actors.includes(actor));
+      });
+
+      ALL_EDGES.forEach((edgeId) => {
+        const edge = document.getElementById(edgeId);
+        if (!edge) return;
+        const isLit = (step.edges || []).includes(edgeId);
+        edge.classList.toggle("lit", isLit);
+        const path = edge.querySelector("path");
+        if (path) {
+          if (path.hasAttribute("marker-end")) {
+            path.setAttribute("marker-end", isLit ? "url(#arrow-lit)" : "url(#arrow)");
+          }
+          if (path.hasAttribute("marker-start")) {
+            path.setAttribute("marker-start", isLit ? "url(#arrow-lit)" : "url(#arrow)");
+          }
+        }
+      });
+
+      actorBadgeEl.textContent = "Active: " + step.actors.join(" → ");
+      detailBadgeEl.textContent = `STEP ${currentStepIndex + 1} / ${flow.steps.length}`;
+      detailRouteEl.textContent = step.route;
+      detailTitleEl.textContent = step.title;
+      detailHinglishEl.textContent = step.hinglish;
+      detailTechEl.textContent = step.tech;
+      detailWhyEl.textContent = step.why;
+    }
+
+    function nextStep() {
+      const flow = FLOWS[currentFlowIndex];
+      if (currentStepIndex < flow.steps.length - 1) {
+        currentStepIndex++;
+      } else {
+        currentFlowIndex = (currentFlowIndex + 1) % FLOWS.length;
+        currentStepIndex = 0;
+      }
+      render();
+    }
+
+    function prevStep() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+      } else {
+        currentFlowIndex = (currentFlowIndex - 1 + FLOWS.length) % FLOWS.length;
+        currentStepIndex = FLOWS[currentFlowIndex].steps.length - 1;
+      }
+      render();
+    }
+
+    function stopPlay() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        playBtn.textContent = "Auto Play";
+      }
+    }
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      stopPlay();
+      nextStep();
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      stopPlay();
+      prevStep();
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (playTimer) {
+        stopPlay();
+        return;
+      }
+      playBtn.textContent = "Pause";
+      playTimer = setInterval(nextStep, 2600);
+    });
+
+    render();
+  </script>
+</body>
+</html>

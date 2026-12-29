@@ -1,0 +1,7 @@
+# Master Docker Compose Orchestrator for PgaStream Backend
+name: pgastream
+
+include:
+  - path: ./docker/compose/docker-compose.infra.yml    # Redis & MongoDB
+  - path: ./docker/compose/docker-compose.app.yml      # Fastify App Service
+  - path: ./docker/compose/docker-compose.gateway.yml  # Nginx Gateway

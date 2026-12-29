@@ -1,0 +1,40 @@
+# Dependencies & build artifacts (keep Docker build context tiny)
+node_modules
+**/node_modules
+dist
+**/dist
+.next
+**/.next
+out
+coverage
+*.tsbuildinfo
+
+# Separate frontend workspace (built independently)
+frontend
+
+# Logs & runtime data
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Version control & IDE metadata
+.git
+**/.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Docker & local scripts/docs not needed inside the app image
+docker
+docker-compose.yml
+Dockerfile
+scripts
+*.md

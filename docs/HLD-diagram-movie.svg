@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1709.91 507.5416666666667" width="1709.91" height="507.5416666666667" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="Admin" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="1. Metadata" points="131.597,352.0433333333334 143.597,352.0433333333334 143.597,273.1695833333333 319.09900000000005,273.1695833333333 319.09900000000005,337.96958333333333 331.09900000000005,337.96958333333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="2. Save DRAFT" points="436.034,335.20208333333335 448.034,335.20208333333335 448.034,147.6 613.078,147.6 613.078,162.15833333333333 649.078,162.15833333333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Admin" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="3a. Get Chunk URLs" points="131.597,358.1933333333334 155.597,358.1933333333334 155.597,306.4695833333334 307.09900000000005,306.4695833333334 307.09900000000005,345.3495833333333 331.09900000000005,345.3495833333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Admin" data-to="MinIO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="3b. Direct Upload Chunks" points="131.597,376.6433333333334 167.477,376.6433333333334 167.477,448.3916666666667 1208.332,448.3916666666667 1208.332,372.11250000000007 1210.2925,372.11250000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Admin" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="4a. Upload Complete" points="131.597,364.34333333333336 167.597,364.34333333333336 167.597,339.76958333333334 295.09900000000005,339.76958333333334 295.09900000000005,352.7295833333333 331.09900000000005,352.7295833333333" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="MinIO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="4b. Verify Parts, Complete, Verify Size" points="436.034,353.65208333333334 975.4520000000001,353.65208333333334 975.4520000000001,349.7166666666667 1208.332,349.7166666666667 1208.332,355.1458333333334 1210.2925,355.1458333333334" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="5. PROCESSING + Outbox" points="436.034,339.8145833333333 460.034,339.8145833333333 460.034,180.9 625.078,180.9 625.078,170.64166666666665 649.078,170.64166666666665" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DB" data-to="Kafka" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="6a. Relay Poll" points="749.567,153.675 819.425,153.675 819.425,145.50833333333333 940.039,145.50833333333333 940.039,146.00833333333335 952.039,146.00833333333335" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Kafka" data-to="FFmpeg" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="6b. Job Event" points="952.039,136.78333333333336 940.039,136.78333333333336 940.039,51 412.034,51 412.034,207.67559523809527 400.034,207.67559523809527" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FFmpeg" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="7. Atomic Claim &amp; Lease" points="400.034,212.94702380952384 424.034,212.94702380952384 424.034,73 637.078,73 637.078,145.19166666666666 649.078,145.19166666666666" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MinIO" data-to="FFmpeg" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="8. Fetch Raw Video" points="1210.2925,346.6625000000001 1196.332,346.6625000000001 1196.332,267.8 497.576,267.8 497.576,228.76130952380956 400.034,228.76130952380956" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FFmpeg" data-to="RedisProg" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="9a. Write Job Progress" points="400.034,234.03273809523813 436.034,234.03273809523813 436.034,292.78333333333336 791.3950000000001,292.78333333333336 791.3950000000001,300.95000000000005 803.3950000000001,300.95000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Admin" data-to="API" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="9b. Poll Progress" points="131.597,370.49333333333334 179.477,370.49333333333334 179.477,376.99333333333334 319.09900000000005,376.99333333333334 319.09900000000005,360.1095833333334 331.09900000000005,360.1095833333334" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="RedisProg" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="9c. Read Progress" points="436.034,349.0395833333333 644.6450000000001,349.0395833333333 644.6450000000001,326.08333333333337 791.3950000000001,326.08333333333337 791.3950000000001,317.9166666666667 803.3950000000001,317.9166666666667" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FFmpeg" data-to="MinIO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="10. Write HLS Chunks" points="400.034,223.489880952381 509.576,223.489880952381 509.576,234.50000000000003 1208.332,234.50000000000003 1208.332,338.17916666666673 1210.2925,338.17916666666673" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FFmpeg" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="11. Mark READY + Outbox" points="400.034,218.2184523809524 436.034,218.2184523809524 436.034,106.3 625.078,106.3 625.078,153.675 649.078,153.675" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DB" data-to="Kafka" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="12. Relay Poll READY" points="749.567,170.64166666666665 785.567,170.64166666666665 785.567,178.80833333333334 940.039,178.80833333333334 940.039,155.23333333333335 952.039,155.23333333333335" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Kafka" data-to="Sync" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="13. Sync Event" points="1028.075,146.00833333333335 1210.2925,146.00833333333335" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sync" data-to="Cuckoo" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="14a. Add ID" points="1333.0115,136.78333333333336 1334.9720000000002,136.78333333333336 1334.9720000000002,77.26249999999999 1451.2510000000002,77.2625" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sync" data-to="RedisCache" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="14b. Warm Cache" points="1333.0115,146.00833333333335 1358.9720000000002,146.00833333333335 1358.9720000000002,156.1625 1506.4360000000001,156.1625" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sync" data-to="ES" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="14c. Index" points="1333.0115,155.23333333333335 1334.9720000000002,155.23333333333335 1334.9720000000002,235.0625 1451.2510000000002,235.0625" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="User" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="15. Ask Play" points="616.5280000000001,397.09166666666675 604.5280000000001,397.09166666666675 604.5280000000001,407.59166666666675 460.0340000000001,407.59166666666675 460.0340000000001,362.87708333333336 436.034,362.87708333333336" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="16a. Verify DB &amp; Plan" points="436.034,344.42708333333337 485.576,344.42708333333337 485.576,214.20000000000002 637.078,214.20000000000002 637.078,179.125 649.078,179.125" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="User" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="16b. Signed Link" points="436.034,358.26458333333335 472.0340000000001,358.26458333333335 472.0340000000001,374.29166666666674 604.5280000000001,374.29166666666674 604.5280000000001,384.79166666666674 616.5280000000001,384.79166666666674" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="User" data-to="Edge" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="17. Stream Video" points="725.9090000000001,390.9416666666667 906.4030000000001,390.9416666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Edge" data-to="MinIO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="18. Cache Miss Fetch" points="1017.2660000000001,390.9416666666667 1196.332,390.9416666666667 1196.332,363.6291666666667 1210.2925,363.6291666666667" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="Admin" data-to="API" data-label="1. Metadata">
+  <rect x="243.55300000000003" y="257.1695833333333" width="67.546" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="277.326" y="272.3195833333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">1. Metadata</text>
+</g>
+<g class="edge-label" data-from="API" data-to="DB" data-label="2. Save DRAFT">
+  <rect x="514.96" y="131.6" width="90.118" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="560.019" y="146.75" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">2. Save DRAFT</text>
+</g>
+<g class="edge-label" data-from="Admin" data-to="API" data-label="3a. Get Chunk URLs">
+  <rect x="188.191" y="290.4695833333334" width="110.908" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="243.645" y="305.61958333333337" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">3a. Get Chunk URLs</text>
+</g>
+<g class="edge-label" data-from="Admin" data-to="MinIO" data-label="3b. Direct Upload Chunks">
+  <rect x="1064.476" y="432.3916666666667" width="135.856" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1132.404" y="447.5416666666667" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">3b. Direct Upload Chunks</text>
+</g>
+<g class="edge-label" data-from="Admin" data-to="API" data-label="4a. Upload Complete">
+  <rect x="175.597" y="323.76958333333334" width="111.50200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="231.348" y="338.9195833333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">4a. Upload Complete</text>
+</g>
+<g class="edge-label" data-from="API" data-to="MinIO" data-label="4b. Verify Parts, Complete, Verify Size">
+  <rect x="983.452" y="333.7166666666667" width="192.88" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1079.892" y="348.8666666666667" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">4b. Verify Parts, Complete, Verify Size</text>
+</g>
+<g class="edge-label" data-from="API" data-to="DB" data-label="5. PROCESSING + Outbox">
+  <rect x="468.03400000000005" y="164.9" width="137.04399999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="536.556" y="180.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">5. PROCESSING + Outbox</text>
+</g>
+<g class="edge-label" data-from="DB" data-to="Kafka" data-label="6a. Relay Poll">
+  <rect x="827.425" y="129.50833333333333" width="80.614" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="867.732" y="144.65833333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">6a. Relay Poll</text>
+</g>
+<g class="edge-label" data-from="Kafka" data-to="FFmpeg" data-label="6b. Job Event">
+  <rect x="850.237" y="35" width="81.802" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="891.1379999999999" y="50.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">6b. Job Event</text>
+</g>
+<g class="edge-label" data-from="FFmpeg" data-to="DB" data-label="7. Atomic Claim &amp; Lease">
+  <rect x="503.31999999999994" y="56.99999999999999" width="125.75800000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="566.199" y="72.14999999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">7. Atomic Claim &amp; Lease</text>
+</g>
+<g class="edge-label" data-from="MinIO" data-to="FFmpeg" data-label="8. Fetch Raw Video">
+  <rect x="1082.1760000000002" y="251.79999999999998" width="106.15600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1135.2540000000001" y="266.95" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">8. Fetch Raw Video</text>
+</g>
+<g class="edge-label" data-from="FFmpeg" data-to="RedisProg" data-label="9a. Write Job Progress">
+  <rect x="632.4490000000001" y="276.78333333333336" width="126.946" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="695.922" y="291.93333333333334" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">9a. Write Job Progress</text>
+</g>
+<g class="edge-label" data-from="Admin" data-to="API" data-label="9b. Poll Progress">
+  <rect x="187.477" y="360.99333333333334" width="99.62200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="237.288" y="376.1433333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">9b. Poll Progress</text>
+</g>
+<g class="edge-label" data-from="API" data-to="RedisProg" data-label="9c. Read Progress">
+  <rect x="652.6450000000001" y="310.08333333333337" width="106.75000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="706.0200000000001" y="325.23333333333335" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">9c. Read Progress</text>
+</g>
+<g class="edge-label" data-from="FFmpeg" data-to="MinIO" data-label="10. Write HLS Chunks">
+  <rect x="1084.078" y="218.50000000000003" width="116.25400000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1142.205" y="233.65000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">10. Write HLS Chunks</text>
+</g>
+<g class="edge-label" data-from="FFmpeg" data-to="DB" data-label="11. Mark READY + Outbox">
+  <rect x="484.78600000000006" y="90.3" width="132.29199999999997" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="550.932" y="105.45" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">11. Mark READY + Outbox</text>
+</g>
+<g class="edge-label" data-from="DB" data-to="Kafka" data-label="12. Relay Poll READY">
+  <rect x="793.567" y="162.80833333333334" width="114.472" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="850.803" y="177.95833333333334" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">12. Relay Poll READY</text>
+</g>
+<g class="edge-label" data-from="Kafka" data-to="Sync" data-label="13. Sync Event">
+  <rect x="1072.075" y="130.00833333333335" width="84.17800000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1114.164" y="145.15833333333336" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">13. Sync Event</text>
+</g>
+<g class="edge-label" data-from="Sync" data-to="Cuckoo" data-label="14a. Add ID">
+  <rect x="1342.9720000000002" y="61.262499999999996" width="66.358" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1376.1510000000003" y="76.4125" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">14a. Add ID</text>
+</g>
+<g class="edge-label" data-from="Sync" data-to="RedisCache" data-label="14b. Warm Cache">
+  <rect x="1366.9720000000002" y="140.1625" width="95.46400000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1414.7040000000002" y="155.3125" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">14b. Warm Cache</text>
+</g>
+<g class="edge-label" data-from="Sync" data-to="ES" data-label="14c. Index">
+  <rect x="1342.9720000000002" y="219.0625" width="62.2" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1374.0720000000001" y="234.2125" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">14c. Index</text>
+</g>
+<g class="edge-label" data-from="User" data-to="API" data-label="15. Ask Play">
+  <rect x="500.23000000000013" y="391.59166666666675" width="72.298" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="536.3790000000001" y="406.74166666666673" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">15. Ask Play</text>
+</g>
+<g class="edge-label" data-from="API" data-to="DB" data-label="16a. Verify DB &amp; Plan">
+  <rect x="517.576" y="198.20000000000002" width="111.50200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="573.327" y="213.35000000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">16a. Verify DB &amp; Plan</text>
+</g>
+<g class="edge-label" data-from="API" data-to="User" data-label="16b. Signed Link">
+  <rect x="480.03400000000005" y="358.29166666666674" width="92.49400000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="526.2810000000001" y="373.4416666666667" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">16b. Signed Link</text>
+</g>
+<g class="edge-label" data-from="User" data-to="Edge" data-label="17. Stream Video">
+  <rect x="769.9090000000001" y="374.9416666666667" width="92.49400000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="816.1560000000001" y="390.0916666666667" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">17. Stream Video</text>
+</g>
+<g class="edge-label" data-from="Edge" data-to="MinIO" data-label="18. Cache Miss Fetch">
+  <rect x="1061.266" y="374.9416666666667" width="115.066" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1118.799" y="390.0916666666667" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">18. Cache Miss Fetch</text>
+</g>
+<g class="node" data-id="Admin" data-label="Admin UI" data-shape="rectangle">
+  <rect x="40" y="345.8933333333334" width="91.59700000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="85.7985" y="364.34333333333336" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Admin UI</text>
+</g>
+<g class="node" data-id="API" data-label="Fastify API" data-shape="rectangle">
+  <rect x="331.09900000000005" y="330.58958333333334" width="104.93499999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="383.5665" y="349.0395833333333" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Fastify API</text>
+</g>
+<g class="node" data-id="DB" data-label="MongoDB" data-shape="cylinder">
+  <rect x="649.078" y="143.70833333333334" width="100.489" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="649.078" y1="143.70833333333334" x2="649.078" y2="180.60833333333335" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="749.567" y1="143.70833333333334" x2="749.567" y2="180.60833333333335" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="699.3225" cy="180.60833333333335" rx="50.2445" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="699.3225" cy="143.70833333333334" rx="50.2445" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="699.3225" y="162.15833333333336" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MongoDB</text>
+</g>
+<g class="node" data-id="MinIO" data-label="MinIO Storage" data-shape="cylinder">
+  <rect x="1210.2925" y="336.69583333333344" width="124.94200000000001" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1210.2925" y1="336.69583333333344" x2="1210.2925" y2="373.5958333333334" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1335.2345" y1="336.69583333333344" x2="1335.2345" y2="373.5958333333334" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1272.7635" cy="373.5958333333334" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1272.7635" cy="336.69583333333344" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1272.7635" y="355.1458333333334" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MinIO Storage</text>
+</g>
+<g class="node" data-id="Kafka" data-label="Kafka" data-shape="rectangle">
+  <rect x="952.039" y="127.55833333333335" width="76.036" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="990.057" y="146.00833333333335" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Kafka</text>
+</g>
+<g class="node" data-id="FFmpeg" data-label="FFmpeg Worker" data-shape="rectangle">
+  <rect x="261.754" y="202.4041666666667" width="138.28" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="330.894" y="220.85416666666669" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FFmpeg Worker</text>
+</g>
+<g class="node" data-id="RedisProg" data-label="Redis Progress" data-shape="cylinder">
+  <rect x="803.3950000000001" y="290.98333333333335" width="136.057" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="803.3950000000001" y1="290.98333333333335" x2="803.3950000000001" y2="327.8833333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="939.4520000000001" y1="290.98333333333335" x2="939.4520000000001" y2="327.8833333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="871.4235000000001" cy="327.8833333333333" rx="68.0285" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="871.4235000000001" cy="290.98333333333335" rx="68.0285" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="871.4235000000001" y="309.43333333333334" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Redis Progress</text>
+</g>
+<g class="node" data-id="Sync" data-label="Sync Service" data-shape="rectangle">
+  <rect x="1210.2925" y="127.55833333333335" width="122.71900000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1271.652" y="146.00833333333335" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Sync Service</text>
+</g>
+<g class="node" data-id="Cuckoo" data-label="Cuckoo Filter" data-shape="cylinder">
+  <rect x="1451.2510000000002" y="58.8125" width="121.23700000000001" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1451.2510000000002" y1="58.8125" x2="1451.2510000000002" y2="95.7125" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1572.4880000000003" y1="58.8125" x2="1572.4880000000003" y2="95.7125" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1511.8695000000002" cy="95.7125" rx="60.618500000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1511.8695000000002" cy="58.8125" rx="60.618500000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1511.8695000000002" y="77.2625" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Cuckoo Filter</text>
+</g>
+<g class="node" data-id="RedisCache" data-label="Redis Catalog Cache" data-shape="cylinder">
+  <rect x="1506.4360000000001" y="137.7125" width="163.474" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1506.4360000000001" y1="137.7125" x2="1506.4360000000001" y2="174.6125" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1669.91" y1="137.7125" x2="1669.91" y2="174.6125" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1588.1730000000002" cy="174.6125" rx="81.737" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1588.1730000000002" cy="137.7125" rx="81.737" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1588.1730000000002" y="156.16250000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Redis Catalog Cache</text>
+</g>
+<g class="node" data-id="ES" data-label="Elasticsearch" data-shape="cylinder">
+  <rect x="1451.2510000000002" y="216.6125" width="124.94200000000001" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1451.2510000000002" y1="216.6125" x2="1451.2510000000002" y2="253.51250000000002" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1576.1930000000002" y1="216.6125" x2="1576.1930000000002" y2="253.51250000000002" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1513.7220000000002" cy="253.51250000000005" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1513.7220000000002" cy="216.6125" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1513.7220000000002" y="235.0625" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Elasticsearch</text>
+</g>
+<g class="node" data-id="User" data-label="Viewer App" data-shape="rectangle">
+  <rect x="616.5280000000001" y="372.49166666666673" width="109.381" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="671.2185000000002" y="390.9416666666667" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Viewer App</text>
+</g>
+<g class="node" data-id="Edge" data-label="Nginx / CDN" data-shape="rectangle">
+  <rect x="906.4030000000001" y="372.49166666666673" width="110.86299999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="961.8345000000002" y="390.9416666666667" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Nginx / CDN</text>
+</g>
+</svg>

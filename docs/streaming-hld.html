@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PgaStream Streaming, HLL &amp; Cuckoo Filter — Complete HLD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b101d;
+      --card: #121a2d;
+      --card-border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.14);
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: rgba(255, 255, 255, 0.08);
+      --secondary-foreground: #e2e8f0;
+      --success: #34d399;
+    }
+    body {
+      font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+    .step-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .svg-node rect {
+      fill: #121a2d;
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 1.5;
+      transition: all 0.25s ease;
+    }
+    .svg-node.lit rect {
+      fill: #172747;
+      stroke: #60a5fa;
+      stroke-width: 2.2;
+      filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.45));
+    }
+    .svg-edge path {
+      stroke: rgba(148, 163, 184, 0.25);
+      stroke-width: 2;
+      fill: none;
+      transition: all 0.25s ease;
+    }
+    .svg-edge text {
+      fill: #64748b;
+      font-size: 10.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: fill 0.25s ease;
+    }
+    .svg-edge.lit path {
+      stroke: #38bdf8;
+      stroke-width: 2.8;
+      stroke-dasharray: 7 5;
+      animation: dashFlow 0.9s linear infinite;
+    }
+    .svg-edge.lit text {
+      fill: #e0f2fe;
+      font-weight: 600;
+    }
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased p-0 m-0">
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col gap-3 border-b border-[var(--card-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-[var(--card-border)] bg-[var(--card)] px-3 py-1 text-xs font-medium text-[var(--muted-foreground)]">
+          <span class="size-2 rounded-full bg-[var(--success)]"></span>
+          PgaStream OTT • HLS + Bulkhead + HyperLogLog + Cuckoo Filter HLD
+        </div>
+        <h1 class="mt-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
+          Complete Streaming, Reactions &amp; Scaling Architecture
+        </h1>
+        <p class="mt-1 text-sm text-[var(--muted-foreground)]">
+          Control Plane vs Media Plane split, Bulkhead Isolation (Movies VOD vs Live Match), Redis HyperLogLog Views, Likes/Dislikes Counters, aur Deletable Cuckoo Filter ka poora connection flow.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Player :3001</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Media Edge :80</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Fastify :3000</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">Redis :6379</span>
+        <span class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">MongoDB :27017</span>
+      </div>
+    </header>
+
+    <!-- Visual Interactive SVG Architecture Map -->
+    <section class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">1. Complete Connection Diagram (Control Plane vs Media Plane)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Neeche kisi bhi API flow ya step par click karein — active services aur arrows yahan live highlight honge.
+          </p>
+        </div>
+        <span id="active-actor-badge" class="rounded-md border border-[var(--card-border)] bg-[var(--background)] px-2.5 py-1 text-xs font-mono text-sky-300">
+          Ready
+        </span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[#080d18] p-2">
+        <svg viewBox="0 0 1160 470" class="w-full min-w-[860px] h-auto select-none" role="img" aria-label="PgaStream Complete Streaming Architecture Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-lit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+
+          <!-- Dashed Section Grouping Labels -->
+          <text x="530" y="22" fill="#64748b" font-size="11" font-weight="700" letter-spacing="1.5">CONTROL PLANE (JSON, AUTH, COUNTERS)</text>
+          <text x="530" y="286" fill="#64748b" font-size="11" font-weight="700" letter-spacing="1.5">MEDIA PLANE (BULKHEAD ISOLATED HLS CHUNKS)</text>
+
+          <!-- Edges -->
+          <!-- Client -> Fastify API (JSON Control Plane) -->
+          <g id="edge-client-api" class="svg-edge">
+            <path d="M 220 120 L 445 120" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="332" y="108" text-anchor="middle">Catalog / Play / Heartbeat / Like</text>
+          </g>
+
+          <!-- Fastify -> Cuckoo Filter -->
+          <g id="edge-api-cuckoo" class="svg-edge">
+            <path d="M 675 90 L 845 64" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="760" y="64" text-anchor="middle">ADD / CHECK / DELETE</text>
+          </g>
+
+          <!-- Fastify -> Redis (HLL + INCR + Catalog + Progress) -->
+          <g id="edge-api-redis" class="svg-edge">
+            <path d="M 675 135 L 845 135" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="760" y="124" text-anchor="middle">HLL / INCR / Cache / TTL</text>
+          </g>
+
+          <!-- Fastify -> MongoDB -->
+          <g id="edge-api-mongo" class="svg-edge">
+            <path d="M 675 178 L 845 215" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="752" y="212" text-anchor="middle">Catalog / Reactions</text>
+          </g>
+
+          <!-- Redis -> MongoDB (Redis Streams Consumer Worker) -->
+          <g id="edge-redis-mongo" class="svg-edge">
+            <path d="M 1105 155 C 1140 175, 1140 205, 1105 225" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+            <text x="1116" y="192" text-anchor="middle" transform="rotate(-90 1116 192)">Stream XACK</text>
+          </g>
+
+          <!-- Client -> Nginx Gateway (Media Bytes) -->
+          <g id="edge-client-gw" class="svg-edge">
+            <path d="M 120 205 L 120 355 L 285 355" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="200" y="343" text-anchor="middle">Signed .m3u8 + .ts</text>
+          </g>
+
+          <!-- Nginx -> VOD Pool -->
+          <g id="edge-gw-vod" class="svg-edge">
+            <path d="M 455 338 L 570 318" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="512" y="314" text-anchor="middle">/hls/vod/*</text>
+          </g>
+
+          <!-- Nginx -> Live Pool -->
+          <g id="edge-gw-live" class="svg-edge">
+            <path d="M 455 378 L 570 402" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+            <text x="512" y="405" text-anchor="middle">/hls/live/*</text>
+          </g>
+
+          <!-- FFmpeg Worker -> VOD Pool -->
+          <g id="edge-ffmpeg-vod" class="svg-edge">
+            <path d="M 865 322 L 775 322" marker-end="url(#arrow)" />
+            <text x="820" y="310" text-anchor="middle">One-Time MP4</text>
+          </g>
+
+          <!-- FFmpeg Worker -> Live Pool -->
+          <g id="edge-ffmpeg-live" class="svg-edge">
+            <path d="M 865 402 L 775 402" marker-end="url(#arrow)" />
+            <text x="820" y="390" text-anchor="middle">Live 2s Feed</text>
+          </g>
+
+          <!-- Fastify -> FFmpeg Admin Trigger -->
+          <g id="edge-api-ffmpeg" class="svg-edge">
+            <path d="M 560 202 L 560 264 L 980 264 L 980 302" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+            <text x="770" y="256" text-anchor="middle">Enqueue Transcode / Invalidate Cache</text>
+          </g>
+
+          <!-- Nodes -->
+          <!-- Client -->
+          <g id="node-browser" class="svg-node">
+            <rect x="25" y="75" width="195" height="130" rx="14" />
+            <text x="42" y="100" fill="#60a5fa" font-size="11" font-weight="700">CLIENT (:3001)</text>
+            <text x="42" y="122" fill="#f8fafc" font-size="15" font-weight="700">Next.js + hls.js</text>
+            <text x="42" y="144" fill="#94a3b8" font-size="12">• Home Rails &amp; Watchlist</text>
+            <text x="42" y="162" fill="#94a3b8" font-size="12">• Auto Quality (360p-4K)</text>
+            <text x="42" y="180" fill="#94a3b8" font-size="12">• Like / Dislike + 10s Ping</text>
+          </g>
+
+          <!-- Fastify Control Plane -->
+          <g id="node-api" class="svg-node">
+            <rect x="445" y="62" width="230" height="140" rx="14" />
+            <text x="463" y="86" fill="#a78bfa" font-size="11" font-weight="700">CONTROL PLANE (:3000)</text>
+            <text x="463" y="108" fill="#f8fafc" font-size="15" font-weight="700">Fastify API Server</text>
+            <text x="463" y="130" fill="#94a3b8" font-size="12">• requireAuth + Plan Tier Check</text>
+            <text x="463" y="148" fill="#94a3b8" font-size="12">• HMAC Signed HLS URLs (2h)</text>
+            <text x="463" y="166" fill="#94a3b8" font-size="12">• Catalog &amp; Reactions Router</text>
+            <text x="463" y="184" fill="#94a3b8" font-size="12">• 0 Video Bytes Pass Here!</text>
+          </g>
+
+          <!-- Cuckoo Filter -->
+          <g id="node-cuckoo" class="svg-node">
+            <rect x="845" y="20" width="260" height="72" rx="14" />
+            <text x="862" y="42" fill="#f472b6" font-size="11" font-weight="700">DELETABLE L1 FILTER</text>
+            <text x="862" y="62" fill="#f8fafc" font-size="14" font-weight="700">Cuckoo Filter (O(1) + Delete)</text>
+            <text x="862" y="80" fill="#94a3b8" font-size="11.5">Watchlist, Liked?, Deleted Movies/Users</text>
+          </g>
+
+          <!-- Redis -->
+          <g id="node-redis" class="svg-node">
+            <rect x="845" y="102" width="260" height="78" rx="14" />
+            <text x="862" y="124" fill="#fbbf24" font-size="11" font-weight="700">DOCKER REDIS (:6379 • 256MB)</text>
+            <text x="862" y="144" fill="#f8fafc" font-size="14" font-weight="700">HLL + Counters + Streams</text>
+            <text x="862" y="163" fill="#94a3b8" font-size="11.5">PFADD • INCR • XADD (MAXLEN ~50k)</text>
+          </g>
+
+          <!-- MongoDB -->
+          <g id="node-mongo" class="svg-node">
+            <rect x="845" y="190" width="260" height="66" rx="14" />
+            <text x="862" y="211" fill="#34d399" font-size="11" font-weight="700">DOCKER MONGODB (:27017)</text>
+            <text x="862" y="231" fill="#f8fafc" font-size="14" font-weight="700">pgastream Collections</text>
+            <text x="862" y="247" fill="#94a3b8" font-size="11.5">contents • reactions • watchlist • history</text>
+          </g>
+
+          <!-- Nginx Media Gateway -->
+          <g id="node-gw" class="svg-node">
+            <rect x="285" y="308" width="170" height="96" rx="14" />
+            <text x="303" y="332" fill="#38bdf8" font-size="11" font-weight="700">MEDIA GATEWAY (:80)</text>
+            <text x="303" y="354" fill="#f8fafc" font-size="14" font-weight="700">Nginx Edge Cache</text>
+            <text x="303" y="374" fill="#94a3b8" font-size="12">• Verify HMAC Sig</text>
+            <text x="303" y="392" fill="#94a3b8" font-size="12">• Isolate VOD vs Live</text>
+          </g>
+
+          <!-- Bulkhead 1: VOD Movies -->
+          <g id="node-vod" class="svg-node">
+            <rect x="570" y="294" width="205" height="64" rx="12" />
+            <text x="586" y="315" fill="#60a5fa" font-size="11" font-weight="700">BULKHEAD POOL 1: MOVIES</text>
+            <text x="586" y="334" fill="#f8fafc" font-size="13.5" font-weight="700">/hls/vod/* (24h Cache)</text>
+            <text x="586" y="350" fill="#94a3b8" font-size="11">360p/720p/1080p .m3u8 + .ts</text>
+          </g>
+
+          <!-- Bulkhead 2: Live Sports -->
+          <g id="node-live" class="svg-node">
+            <rect x="570" y="372" width="205" height="64" rx="12" />
+            <text x="586" y="393" fill="#fb7185" font-size="11" font-weight="700">BULKHEAD POOL 2: LIVE</text>
+            <text x="586" y="412" fill="#f8fafc" font-size="13.5" font-weight="700">/hls/live/* (2s Cache)</text>
+            <text x="586" y="428" fill="#94a3b8" font-size="11">Sliding live.m3u8 + 2s .ts</text>
+          </g>
+
+          <!-- FFmpeg Workers -->
+          <g id="node-ffmpeg" class="svg-node">
+            <rect x="865" y="302" width="240" height="126" rx="14" />
+            <text x="882" y="326" fill="#fbbf24" font-size="11" font-weight="700">TRANSCODER / INGEST</text>
+            <text x="882" y="348" fill="#f8fafc" font-size="14" font-weight="700">FFmpeg Workers</text>
+            <text x="882" y="369" fill="#94a3b8" font-size="12">• VOD: Convert MP4 → ABR HLS</text>
+            <text x="882" y="388" fill="#94a3b8" font-size="12">• Live: Continuous 2s chunks</text>
+            <text x="882" y="407" fill="#94a3b8" font-size="12">• Separate CPU pool from API</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Interactive API Flow Explorer -->
+    <section class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-base font-bold">2. End-to-End API Flow Explorer (Click Any API)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Har ek API aur spike scenario ko Next Step / Auto Play se live trace karein.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-prev" type="button" class="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-1.5 text-xs font-medium text-[var(--secondary-foreground)] cursor-pointer hover:opacity-90">
+            ← Prev
+          </button>
+          <button id="btn-next" type="button" class="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">
+            Next Step →
+          </button>
+          <button id="btn-play" type="button" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium cursor-pointer hover:opacity-90">
+            Auto Play
+          </button>
+        </div>
+      </div>
+
+      <div id="flow-tabs" class="flex gap-2 overflow-x-auto pb-1 whitespace-nowrap"></div>
+
+      <div class="grid gap-4 lg:grid-cols-12">
+        <div id="step-list" class="space-y-2.5 lg:col-span-7"></div>
+
+        <aside class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-4 lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="detail-badge" class="rounded-md border border-[var(--card-border)] bg-[var(--card)] px-2 py-0.5 text-xs font-mono">
+                STEP 1
+              </span>
+              <span id="detail-route" class="text-xs font-mono text-[var(--primary)]"></span>
+            </div>
+
+            <h3 id="detail-title" class="text-base font-bold"></h3>
+            <p id="detail-hinglish" class="text-sm leading-relaxed text-[var(--muted-foreground)]"></p>
+
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-1.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Exact API / Data-Structure Operation
+              </p>
+              <pre id="detail-tech" class="overflow-x-auto text-xs font-mono text-[var(--foreground)] whitespace-pre-wrap"></pre>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3">
+            <p class="text-xs font-semibold text-[var(--muted-foreground)]">Why This Design Wins</p>
+            <p id="detail-why" class="mt-1 text-xs leading-relaxed"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Master 10-Step End-to-End System Flow Diagram -->
+    <section class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div>
+        <h2 class="text-base font-bold">3. Complete End-to-End System Pipeline (Step 1 → Step 10)</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          User login se lekar video playback, reactions (Cuckoo), 10s heartbeats (HLL + Redis Streams), spike handling, aur logout tak ka poora sequential flow.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[#080d18] p-2">
+        <svg viewBox="0 0 1160 355" class="w-full min-w-[920px] h-auto select-none" role="img" aria-label="10-Step End-to-End PgaStream System Pipeline">
+          <defs>
+            <marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+
+          <!-- Row 1 Arrows (1 -> 2 -> 3 -> 4 -> 5) -->
+          <path d="M 222 88 L 246 88" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+          <path d="M 450 88 L 474 88" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+          <path d="M 678 88 L 702 88" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+          <path d="M 906 88 L 930 88" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+
+          <!-- Turn Down Arrow (5 -> 6) -->
+          <path d="M 1034 152 L 1034 176 L 120 176 L 120 198" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#pipe-arrow)" />
+
+          <!-- Row 2 Arrows (6 -> 7 -> 8 -> 9 -> 10) -->
+          <path d="M 222 264 L 246 264" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+          <path d="M 450 264 L 474 264" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+          <path d="M 678 264 L 702 264" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+          <path d="M 906 264 L 930 264" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#pipe-arrow)" />
+
+          <!-- Step 1 -->
+          <g>
+            <rect x="20" y="24" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(96,165,250,0.45)" stroke-width="1.5" />
+            <rect x="32" y="34" width="46" height="20" rx="6" fill="rgba(59,130,246,0.22)" />
+            <text x="55" y="48" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">STEP 1</text>
+            <text x="32" y="72" fill="#f8fafc" font-size="14" font-weight="700">Auth &amp; Session</text>
+            <text x="32" y="92" fill="#94a3b8" font-size="11.5">• Argon2id + 6-digit OTP</text>
+            <text x="32" y="110" fill="#94a3b8" font-size="11.5">• Or Strict Google OAuth</text>
+            <text x="32" y="128" fill="#60a5fa" font-size="11" font-family="monospace">JWT + Device ZSET (1/2/4)</text>
+          </g>
+
+          <!-- Step 2 -->
+          <g>
+            <rect x="248" y="24" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(52,211,153,0.45)" stroke-width="1.5" />
+            <rect x="260" y="34" width="46" height="20" rx="6" fill="rgba(16,185,129,0.2)" />
+            <text x="283" y="48" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">STEP 2</text>
+            <text x="260" y="72" fill="#f8fafc" font-size="14" font-weight="700">Browse Home</text>
+            <text x="260" y="92" fill="#94a3b8" font-size="11.5">• Load Billboard &amp; Rails</text>
+            <text x="260" y="110" fill="#94a3b8" font-size="11.5">• Redis Cache (0.2ms hit)</text>
+            <text x="260" y="128" fill="#34d399" font-size="11" font-family="monospace">GET /api/v1/catalog</text>
+          </g>
+
+          <!-- Step 3 -->
+          <g>
+            <rect x="476" y="24" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(244,114,182,0.45)" stroke-width="1.5" />
+            <rect x="488" y="34" width="46" height="20" rx="6" fill="rgba(244,114,182,0.2)" />
+            <text x="511" y="48" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">STEP 3</text>
+            <text x="488" y="72" fill="#f8fafc" font-size="14" font-weight="700">Title Details Check</text>
+            <text x="488" y="92" fill="#94a3b8" font-size="11.5">• Cuckoo: active/liked/wl?</text>
+            <text x="488" y="110" fill="#94a3b8" font-size="11.5">• HLL Views + INCR Likes</text>
+            <text x="488" y="128" fill="#f472b6" font-size="11" font-family="monospace">GET /api/v1/catalog/:id</text>
+          </g>
+
+          <!-- Step 4 -->
+          <g>
+            <rect x="704" y="24" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(167,139,250,0.45)" stroke-width="1.5" />
+            <rect x="716" y="34" width="46" height="20" rx="6" fill="rgba(139,92,246,0.22)" />
+            <text x="739" y="48" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">STEP 4</text>
+            <text x="716" y="72" fill="#f8fafc" font-size="14" font-weight="700">Play Gatekeeper</text>
+            <text x="716" y="92" fill="#94a3b8" font-size="11.5">• requireAuth + Device Cap</text>
+            <text x="716" y="110" fill="#94a3b8" font-size="11.5">• Plan Cap (720p/1080p/4K)</text>
+            <text x="716" y="128" fill="#a78bfa" font-size="11" font-family="monospace">HMAC Signed URL (2h)</text>
+          </g>
+
+          <!-- Step 5 -->
+          <g>
+            <rect x="932" y="24" width="206" height="128" rx="12" fill="#121a2d" stroke="rgba(56,189,248,0.45)" stroke-width="1.5" />
+            <rect x="944" y="34" width="46" height="20" rx="6" fill="rgba(14,165,233,0.22)" />
+            <text x="967" y="48" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">STEP 5</text>
+            <text x="944" y="72" fill="#f8fafc" font-size="14" font-weight="700">Adaptive HLS Edge</text>
+            <text x="944" y="92" fill="#94a3b8" font-size="11.5">• Nginx :80 verifies sig</text>
+            <text x="944" y="110" fill="#94a3b8" font-size="11.5">• /hls/vod (24h) | /live (2s)</text>
+            <text x="944" y="128" fill="#38bdf8" font-size="11" font-family="monospace">hls.js 360p ↔ 1080p</text>
+          </g>
+
+          <!-- Step 6 -->
+          <g>
+            <rect x="20" y="200" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(244,114,182,0.45)" stroke-width="1.5" />
+            <rect x="32" y="210" width="46" height="20" rx="6" fill="rgba(244,114,182,0.2)" />
+            <text x="55" y="224" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">STEP 6</text>
+            <text x="32" y="248" fill="#f8fafc" font-size="14" font-weight="700">Like &amp; Watchlist</text>
+            <text x="32" y="268" fill="#94a3b8" font-size="11.5">• Like/Unlike/Watchlist</text>
+            <text x="32" y="286" fill="#94a3b8" font-size="11.5">• Cuckoo ADD + DELETE!</text>
+            <text x="32" y="304" fill="#f472b6" font-size="11" font-family="monospace">Redis INCR/DECR + Mongo</text>
+          </g>
+
+          <!-- Step 7 -->
+          <g>
+            <rect x="248" y="200" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" />
+            <rect x="260" y="210" width="46" height="20" rx="6" fill="rgba(245,158,11,0.22)" />
+            <text x="283" y="224" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">STEP 7</text>
+            <text x="260" y="248" fill="#f8fafc" font-size="14" font-weight="700">10s Playback Ping</text>
+            <text x="260" y="268" fill="#94a3b8" font-size="11.5">• PFADD HLL Views (12KB)</text>
+            <text x="260" y="286" fill="#94a3b8" font-size="11.5">• Push to Redis Stream</text>
+            <text x="260" y="304" fill="#fbbf24" font-size="11" font-family="monospace">XADD MAXLEN ~50k (AOF)</text>
+          </g>
+
+          <!-- Step 8 -->
+          <g>
+            <rect x="476" y="200" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(52,211,153,0.45)" stroke-width="1.5" />
+            <rect x="488" y="210" width="46" height="20" rx="6" fill="rgba(16,185,129,0.2)" />
+            <text x="511" y="224" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">STEP 8</text>
+            <text x="488" y="248" fill="#f8fafc" font-size="14" font-weight="700">Stream Worker Sync</text>
+            <text x="488" y="268" fill="#94a3b8" font-size="11.5">• XREADGROUP batch read</text>
+            <text x="488" y="286" fill="#94a3b8" font-size="11.5">• MongoDB bulkWrite</text>
+            <text x="488" y="304" fill="#34d399" font-size="11" font-family="monospace">XACK (XAUTOCLAIM safe)</text>
+          </g>
+
+          <!-- Step 9 -->
+          <g>
+            <rect x="704" y="200" width="202" height="128" rx="12" fill="#121a2d" stroke="rgba(251,113,133,0.45)" stroke-width="1.5" />
+            <rect x="716" y="210" width="46" height="20" rx="6" fill="rgba(244,63,94,0.22)" />
+            <text x="739" y="224" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">STEP 9</text>
+            <text x="716" y="248" fill="#f8fafc" font-size="14" font-weight="700">Wicket-Drop Shield</text>
+            <text x="716" y="268" fill="#94a3b8" font-size="11.5">• Live exits → Home/Movies</text>
+            <text x="716" y="286" fill="#94a3b8" font-size="11.5">• Redis Catalog + VOD Edge</text>
+            <text x="716" y="304" fill="#fb7185" font-size="11" font-family="monospace">0 DB Spike • Bulkhead Safe</text>
+          </g>
+
+          <!-- Step 10 -->
+          <g>
+            <rect x="932" y="200" width="206" height="128" rx="12" fill="#121a2d" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" />
+            <rect x="944" y="210" width="52" height="20" rx="6" fill="rgba(148,163,184,0.2)" />
+            <text x="970" y="224" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">STEP 10</text>
+            <text x="944" y="248" fill="#f8fafc" font-size="14" font-weight="700">Shadcn Logout</text>
+            <text x="944" y="268" fill="#94a3b8" font-size="11.5">• AlertDialog confirmation</text>
+            <text x="944" y="286" fill="#94a3b8" font-size="11.5">• Blacklist jti + ZREM dev</text>
+            <text x="944" y="304" fill="#cbd5e1" font-size="11" font-family="monospace">Redirect → /login</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Data Structure Comparison & Redis Key Schema -->
+    <section class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-bold">4. Right Data Structure For Each Job (Zero Confusion)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Use Case</th>
+                <th class="py-2 pr-3">Structure</th>
+                <th class="py-2">Why?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">Unique Views (Live + Movies)</td>
+                <td class="py-2.5 pr-3 font-mono text-amber-300">HyperLogLog</td>
+                <td class="py-2.5 text-[var(--muted-foreground)]">Crores unique users in just 12 KB RAM (~99.2% accurate)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">Total Likes / Dislikes</td>
+                <td class="py-2.5 pr-3 font-mono text-sky-300">Redis INCR/DECR</td>
+                <td class="py-2.5 text-[var(--muted-foreground)]">Supports +1 / -1 on Unlike &amp; Like ↔ Dislike switch (HLL cannot decrement)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">User Liked? / Watchlist? / Deleted Content?</td>
+                <td class="py-2.5 pr-3 font-mono text-pink-300">Cuckoo Filter</td>
+                <td class="py-2.5 text-[var(--muted-foreground)]">O(1) membership check WITH Delete support (Unlike, Remove, Expire)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">Home Rails &amp; Catalog</td>
+                <td class="py-2.5 pr-3 font-mono text-emerald-300">Redis JSON Cache</td>
+                <td class="py-2.5 text-[var(--muted-foreground)]">Absorbs Virat-Out Wicket-Drop spike without hitting MongoDB</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-semibold">Playback Events &amp; Continue Watching</td>
+                <td class="py-2.5 pr-3 font-mono text-violet-300">Redis Streams</td>
+                <td class="py-2.5 text-[var(--muted-foreground)]">XADD (MAXLEN ~50k bounds RAM) + Consumer Group (XREADGROUP/XACK/XAUTOCLAIM) handles server/worker crash</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-bold">5. Streaming &amp; Reaction Redis Keys</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Key Pattern</th>
+                <th class="py-2 pr-3">TTL</th>
+                <th class="py-2">Stored Data</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)] font-mono">
+              <tr>
+                <td class="py-2 pr-3">pgastream:catalog:home</td>
+                <td class="py-2 pr-3">300s</td>
+                <td class="py-2 font-sans">Pre-built Home Billboard + Portrait Rails JSON</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:hll:views:&lt;id&gt;</td>
+                <td class="py-2 pr-3">No TTL</td>
+                <td class="py-2 font-sans">HyperLogLog unique views (Live &amp; Movies)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:cnt:likes:&lt;id&gt;</td>
+                <td class="py-2 pr-3">No TTL</td>
+                <td class="py-2 font-sans">Atomic Likes &amp; Dislikes integer counters</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:cf:watchlist / reactions</td>
+                <td class="py-2 pr-3">No TTL</td>
+                <td class="py-2 font-sans">Cuckoo Filter fingerprints (supports ADD + DELETE)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:cf:content</td>
+                <td class="py-2 pr-3">No TTL</td>
+                <td class="py-2 font-sans">Active Content IDs (deleted movies removed cleanly)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:events:playback</td>
+                <td class="py-2 pr-3">MAXLEN ~50k</td>
+                <td class="py-2 font-sans">Redis Stream (Bounded RAM, AOF disk persisted, Consumer Group XACK)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">pgastream:progress:&lt;uid&gt;:&lt;cid&gt;</td>
+                <td class="py-2 pr-3">7d</td>
+                <td class="py-2 font-sans">{ positionSec, durationSec } buffered every 10s</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const FLOWS = [
+      {
+        id: "catalog",
+        label: "1. Catalog + Cuckoo Filter",
+        steps: [
+          {
+            title: "Home Rails Load (Redis Cache Shield)",
+            route: "GET /api/v1/catalog",
+            actors: ["browser", "api", "redis", "mongo"],
+            edges: ["edge-client-api", "edge-api-redis"],
+            hinglish: "Home page khulte hi Fastify pehle Redis se cached Catalog JSON maangta hai. Cache hit par 0.2ms me response — MongoDB touch bhi nahi hota!",
+            tech: "GET pgastream:catalog:home\nIf Hit → Return Rails immediately\nIf Miss → MongoDB db.contents.find() → SETEX 300s",
+            why: "Wicket girne par jab 40 lakh log Home page kholen tab MongoDB crash na ho."
+          },
+          {
+            title: "Movie / Show Details + HLL Views + Cuckoo Check",
+            route: "GET /api/v1/catalog/:id",
+            actors: ["browser", "api", "cuckoo", "redis", "mongo"],
+            edges: ["edge-client-api", "edge-api-cuckoo", "edge-api-redis", "edge-api-mongo"],
+            hinglish: "Kisi movie par click karne par Cuckoo Filter check karta hai ki content deleted toh nahi hai; Redis HyperLogLog total views deta hai; INCR counters likes/dislikes dete hain.",
+            tech: "cuckoo.mightContain('content:' + id)\nPFCOUNT pgastream:hll:views:<id> (12 KB)\nGET pgastream:cnt:likes:<id> & dislikes:<id>",
+            why: "Deleted movies ko turant Cuckoo Filter se reject kar sakte hain (Bloom me delete impossible tha)."
+          }
+        ]
+      },
+      {
+        id: "playback",
+        label: "2. Play API + Signed HLS",
+        steps: [
+          {
+            title: "Playback Permission + Plan Cap",
+            route: "GET /api/v1/stream/:id/play",
+            actors: ["browser", "api", "redis", "mongo"],
+            edges: ["edge-client-api", "edge-api-redis", "edge-api-mongo"],
+            hinglish: "User 'Watch Now' dabata hai. Fastify JWT + Redis Device ZSET verify karke plan ke hisab se max quality lock karta hai (FREE:720p, VIP:1080p, PRO:4K).",
+            tech: "requireAuth() → Check active device ZSET\nFetch resumeAtSec from pgastream:progress:<uid>:<cid>\nGenerate HMAC-SHA256 Signed URL (2h expiry)",
+            why: "Koi paid video ka .m3u8 link copy karke free share nahi kar sakta."
+          },
+          {
+            title: "Bulkhead VOD Streaming (Movies)",
+            route: "GET /hls/vod/:id/master.m3u8",
+            actors: ["browser", "gw", "vod"],
+            edges: ["edge-client-gw", "edge-gw-vod"],
+            hinglish: "Player Fastify ko chhod kar seedha Nginx Media Edge (:80) ke /hls/vod/* pool se .m3u8 aur .ts chunks download karta hai (24h cached!).",
+            tech: "Nginx verifies ?exp & ?sig\nhls.js measures bandwidth → switches 360p ↔ 720p ↔ 1080p\nHeader: Cache-Control: public, max-age=86400, immutable",
+            why: "Node.js par video bytes ka 0% load — aur Movies traffic Live traffic se bilkul isolated rehta hai."
+          },
+          {
+            title: "Bulkhead Live Streaming (Sports / IPL)",
+            route: "GET /hls/live/:id/live.m3u8",
+            actors: ["browser", "gw", "live", "ffmpeg"],
+            edges: ["edge-client-gw", "edge-gw-live", "edge-ffmpeg-live"],
+            hinglish: "Live match me FFmpeg har 2s naye chunks banata hai aur Nginx ke alag /hls/live/* pool (2s cache) se serve hote hain.",
+            tech: "FFmpeg Ingest → 2s .ts segments + sliding live.m3u8\nNginx /hls/live/* → Cache-Control: max-age=2",
+            why: "International match ka crore-user spike Movies VOD server ko bilkul slow nahi karta."
+          }
+        ]
+      },
+      {
+        id: "reactions",
+        label: "3. Likes, Dislikes & Cuckoo Filter",
+        steps: [
+          {
+            title: "User Likes or Dislikes a Movie",
+            route: "POST /api/v1/catalog/:id/reaction",
+            actors: ["browser", "api", "cuckoo", "redis", "mongo"],
+            edges: ["edge-client-api", "edge-api-cuckoo", "edge-api-redis", "edge-api-mongo"],
+            hinglish: "User 👍 Like dabata hai: Cuckoo Filter me (userId:movieId) add hota hai, Redis INCR likes +1 karta hai, aur MongoDB reactions collection me save hota hai.",
+            tech: "cuckoo.add('like:' + uid + ':' + cid)\nINCR pgastream:cnt:likes:<cid>\ndb.reactions.upsert({ userId, contentId, type: 'like' })",
+            why: "Movie page load hote waqt UI ko 0.1ms me pata chal jata hai ki user ne pehle Like kiya hai ya nahi."
+          },
+          {
+            title: "User Unlikes / Switches to Dislike (Cuckoo DELETE!)",
+            route: "DELETE /api/v1/catalog/:id/reaction",
+            actors: ["browser", "api", "cuckoo", "redis", "mongo"],
+            edges: ["edge-client-api", "edge-api-cuckoo", "edge-api-redis", "edge-api-mongo"],
+            hinglish: "Agar user Unlike kare ya Like se Dislike par switch kare: Cuckoo Filter turant purana fingerprint DELETE karta hai, aur Redis DECR likes -1 / INCR dislikes +1 karta hai!",
+            tech: "cuckoo.delete('like:' + uid + ':' + cid)  ← Only Cuckoo supports this!\nDECR pgastream:cnt:likes:<cid>\ndb.reactions.deleteOne / updateOne",
+            why: "Bloom Filter aur HyperLogLog delete nahi kar sakte — Cuckoo Filter + INCR/DECR isse cleanly solve karte hain!"
+          },
+          {
+            title: "Watchlist Add & Remove (Cuckoo Filter)",
+            route: "POST / DELETE /api/v1/watchlist/:id",
+            actors: ["browser", "api", "cuckoo", "mongo"],
+            edges: ["edge-client-api", "edge-api-cuckoo", "edge-api-mongo"],
+            hinglish: "'+ Watchlist' dabane par Cuckoo ADD hota hai aur remove karne par Cuckoo DELETE! 50 poster cards par 0 DB queries lagti hain.",
+            tech: "Add: cuckoo.add('wl:' + uid + ':' + cid)\nRemove: cuckoo.delete('wl:' + uid + ':' + cid)",
+            why: "O(1) instant Watchlist check without hitting MongoDB on every Home rail render."
+          }
+        ]
+      },
+      {
+        id: "heartbeat",
+        label: "4. HLL Views & Redis Stream Worker",
+        steps: [
+          {
+            title: "10-Second Heartbeat → HLL + Redis Stream (XADD)",
+            route: "POST /api/v1/stream/:id/heartbeat",
+            actors: ["browser", "api", "redis"],
+            edges: ["edge-client-api", "edge-api-redis"],
+            hinglish: "Player har 10s me ping bhejta hai. Fastify turant HLL views update karta hai aur event ko Redis Stream (MAXLEN ~50k RAM limit ke saath) me push karke 200 OK de deta hai!",
+            tech: "PFADD pgastream:hll:views:<cid> userId (12 KB fixed!)\nSETEX pgastream:progress:<uid>:<cid> 7d { positionSec }\nXADD pgastream:events:playback MAXLEN ~ 50000 * uid <id> cid <id> pos 420",
+            why: "Fastify server turant crash bhi ho jaye, Redis Stream + AOF (everysec) me event safe rehta hai — aur MAXLEN ~50k RAM overflow (256MB) se bachata hai!"
+          },
+          {
+            title: "Consumer Group Worker → MongoDB + XACK",
+            route: "XREADGROUP → bulkWrite → XACK",
+            actors: ["redis", "mongo"],
+            edges: ["edge-redis-mongo"],
+            hinglish: "Alag Worker process Redis Stream se batch events read karta hai, MongoDB watch_history me bulkWrite karta hai, aur successful save ke baad hi XACK bhejta hai!",
+            tech: "XREADGROUP GROUP workers w1 COUNT 200 BLOCK 2000 STREAMS pgastream:events:playback >\nMongoDB watch_history.bulkWrite([...upserts])\nXACK pgastream:events:playback workers <ids>  (Crash? XAUTOCLAIM replays!)",
+            why: "Worker crash ho jaye toh un-acked (XPENDING) events XAUTOCLAIM se wapas process hote hain — Kafka jaisa reliable pattern!"
+          }
+        ]
+      },
+      {
+        id: "spike",
+        label: "5. Virat Out Spike & Transcoding",
+        steps: [
+          {
+            title: "Wicket-Drop Traffic Shift (Live → Movies)",
+            route: "Bulkhead + Redis Cache + CDN",
+            actors: ["browser", "api", "redis", "gw", "vod"],
+            edges: ["edge-client-api", "edge-api-redis", "edge-client-gw", "edge-gw-vod"],
+            hinglish: "Virat out hone par 40 lakh log Live stream chhod kar Home & Movies par aate hain: Home /catalog Redis RAM se milta hai aur Movies /hls/vod Nginx 24h cache se!",
+            tech: "1. Live /hls/live/* scales down slowly (5-10m cooldown)\n2. Home GET /catalog → 100% Redis hit (0 DB calls)\n3. Movies /hls/vod/* → Nginx Edge Hit",
+            why: "Ek saath crore-user shift hone par bhi na DB girta hai na Movies buffer hoti hain."
+          },
+          {
+            title: "Admin Upload / Transcode + Cuckoo Sync",
+            route: "POST /api/v1/stream/admin/transcode",
+            actors: ["api", "ffmpeg", "vod", "mongo", "cuckoo", "redis"],
+            edges: ["edge-api-ffmpeg", "edge-ffmpeg-vod", "edge-api-mongo", "edge-api-cuckoo", "edge-api-redis"],
+            hinglish: "Nayi movie upload hone par FFmpeg multi-bitrate HLS banata hai, MongoDB me READY mark hota hai, Cuckoo Filter me movie ID add hoti hai, aur Catalog cache refresh hota hai.",
+            tech: "FFmpeg → 360p/720p/1080p .ts + master.m3u8\nMongoDB status='READY' + cuckoo.add('content:' + id)\nDEL pgastream:catalog:home",
+            why: "Heavy encoding API event loop ko block nahi karti, aur deleted movie cuckoo.delete() se clean ho jati hai."
+          }
+        ]
+      }
+    ];
+
+    const ALL_NODES = ["browser", "gw", "api", "cuckoo", "redis", "mongo", "vod", "live", "ffmpeg"];
+    const ALL_EDGES = [
+      "edge-client-api",
+      "edge-api-cuckoo",
+      "edge-api-redis",
+      "edge-api-mongo",
+      "edge-redis-mongo",
+      "edge-client-gw",
+      "edge-gw-vod",
+      "edge-gw-live",
+      "edge-ffmpeg-vod",
+      "edge-ffmpeg-live",
+      "edge-api-ffmpeg"
+    ];
+
+    let currentFlowIndex = 0;
+    let currentStepIndex = 0;
+    let playTimer = null;
+
+    const tabsEl = document.getElementById("flow-tabs");
+    const stepListEl = document.getElementById("step-list");
+    const detailBadgeEl = document.getElementById("detail-badge");
+    const detailRouteEl = document.getElementById("detail-route");
+    const detailTitleEl = document.getElementById("detail-title");
+    const detailHinglishEl = document.getElementById("detail-hinglish");
+    const detailTechEl = document.getElementById("detail-tech");
+    const detailWhyEl = document.getElementById("detail-why");
+    const actorBadgeEl = document.getElementById("active-actor-badge");
+    const playBtn = document.getElementById("btn-play");
+
+    function render() {
+      const flow = FLOWS[currentFlowIndex];
+      const step = flow.steps[currentStepIndex];
+
+      tabsEl.innerHTML = FLOWS.map((f, idx) => {
+        const active = idx === currentFlowIndex;
+        return `<button type="button" data-flow="${idx}" class="rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer transition ${
+          active
+            ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold"
+            : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        }">${f.label}</button>`;
+      }).join("");
+
+      tabsEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopPlay();
+          currentFlowIndex = Number(btn.dataset.flow);
+          currentStepIndex = 0;
+          render();
+        });
+      });
+
+      stepListEl.innerHTML = flow.steps.map((s, idx) => {
+        const active = idx === currentStepIndex;
+        return `<button type="button" data-step="${idx}" class="w-full text-left rounded-xl border p-3 transition cursor-pointer ${
+          active
+            ? "step-active bg-[var(--background)]"
+            : "border-[var(--card-border)] bg-[var(--background)] opacity-75 hover:opacity-100"
+        }">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono text-[var(--primary)]">Step ${idx + 1} of ${flow.steps.length}</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)] truncate">${s.route}</span>
+          </div>
+          <p class="mt-1 text-sm font-semibold">${s.title}</p>
+        </button>`;
+      }).join("");
+
+      stepListEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopPlay();
+          currentStepIndex = Number(btn.dataset.step);
+          render();
+        });
+      });
+
+      ALL_NODES.forEach((actor) => {
+        const node = document.getElementById("node-" + actor);
+        if (!node) return;
+        node.classList.toggle("lit", step.actors.includes(actor));
+      });
+
+      ALL_EDGES.forEach((edgeId) => {
+        const edge = document.getElementById(edgeId);
+        if (!edge) return;
+        const isLit = (step.edges || []).includes(edgeId);
+        edge.classList.toggle("lit", isLit);
+        const path = edge.querySelector("path");
+        if (path) {
+          if (path.hasAttribute("marker-end")) {
+            path.setAttribute("marker-end", isLit ? "url(#arrow-lit)" : "url(#arrow)");
+          }
+          if (path.hasAttribute("marker-start")) {
+            path.setAttribute("marker-start", isLit ? "url(#arrow-lit)" : "url(#arrow)");
+          }
+        }
+      });
+
+      actorBadgeEl.textContent = "Active: " + step.actors.join(" → ");
+      detailBadgeEl.textContent = `STEP ${currentStepIndex + 1} / ${flow.steps.length}`;
+      detailRouteEl.textContent = step.route;
+      detailTitleEl.textContent = step.title;
+      detailHinglishEl.textContent = step.hinglish;
+      detailTechEl.textContent = step.tech;
+      detailWhyEl.textContent = step.why;
+    }
+
+    function nextStep() {
+      const flow = FLOWS[currentFlowIndex];
+      if (currentStepIndex < flow.steps.length - 1) {
+        currentStepIndex++;
+      } else {
+        currentFlowIndex = (currentFlowIndex + 1) % FLOWS.length;
+        currentStepIndex = 0;
+      }
+      render();
+    }
+
+    function prevStep() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+      } else {
+        currentFlowIndex = (currentFlowIndex - 1 + FLOWS.length) % FLOWS.length;
+        currentStepIndex = FLOWS[currentFlowIndex].steps.length - 1;
+      }
+      render();
+    }
+
+    function stopPlay() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        playBtn.textContent = "Auto Play";
+      }
+    }
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      stopPlay();
+      nextStep();
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      stopPlay();
+      prevStep();
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (playTimer) {
+        stopPlay();
+        return;
+      }
+      playBtn.textContent = "Pause";
+      playTimer = setInterval(nextStep, 2600);
+    });
+
+    render();
+  </script>
+</body>
+</html>

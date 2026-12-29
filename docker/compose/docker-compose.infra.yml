@@ -1,0 +1,140 @@
+services:
+  # Redis Stack (Redis + RedisBloom Cuckoo Filter CF.*)
+  redis:
+    image: redis/redis-stack-server:latest
+    container_name: pgastream-redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    environment:
+      - REDIS_ARGS=--maxmemory 256mb --maxmemory-policy volatile-lru --save 60 1 --appendonly yes --appendfsync everysec
+    volumes:
+      - redis_data:/data
+    networks:
+      - pgastream-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # MongoDB 7 Single-Node Replica Set (Required for Transactional Outbox)
+  mongodb:
+    image: mongo:7-jammy
+    container_name: pgastream-mongodb
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=pgastream
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - pgastream-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-init:
+    image: mongo:7-jammy
+    container_name: pgastream-mongo-init
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - pgastream-net
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mongosh --host mongodb:27017 --eval '
+          try {
+            rs.status();
+          } catch (e) {
+            rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongodb:27017" }] });
+          }
+        '
+
+  # S3-Compatible Object Storage (RustFS drop-in S3 server)
+  minio:
+    image: rustfs/rustfs:latest
+    container_name: pgastream-minio
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    environment:
+      - RUSTFS_ACCESS_KEY=pgastream
+      - RUSTFS_SECRET_KEY=pgastream_secret
+      - RUSTFS_ADDRESS=0.0.0.0:9000
+      - RUSTFS_CONSOLE_ADDRESS=0.0.0.0:9001
+      - RUSTFS_CONSOLE_ENABLE=true
+    volumes:
+      - minio_data:/data
+    networks:
+      - pgastream-net
+
+  # Apache Kafka (KRaft Mode, 48h retention)
+  kafka:
+    image: apache/kafka:latest
+    container_name: pgastream-kafka
+    ports:
+      - "127.0.0.1:19092:19092"
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,EXTERNAL://:19092,CONTROLLER://:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://127.0.0.1:19092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_LOG_RETENTION_HOURS=48
+      - CLUSTER_ID=MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - pgastream-net
+
+  # Single-Node Elasticsearch 8 (Catalog Search)
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.1
+    container_name: pgastream-es
+    ports:
+      - "127.0.0.1:9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - pgastream-net
+
+  # MediaMTX RTMP Ingest Server (OBS / FFmpeg live push -> auth webhook -> live-ingest worker)
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    container_name: pgastream-mediamtx
+    ports:
+      - "1935:1935"
+    volumes:
+      - ../mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - pgastream-net
+
+volumes:
+  redis_data:
+  mongo_data:
+  minio_data:
+  kafka_data:
+  es_data:
+
+networks:
+  pgastream-net:
+    name: pgastream-network
+    external: false

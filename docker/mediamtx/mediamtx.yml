@@ -1,0 +1,22 @@
+logLevel: info
+
+# Disable unneeded protocols and control servers (RTMP ingest only)
+api: no
+metrics: no
+pprof: no
+playback: no
+rtsp: no
+hls: no
+webrtc: no
+srt: no
+
+rtmp: yes
+rtmpAddress: :1935
+
+# Delegate publish/read auth to Fastify internal webhook
+authMethod: http
+authHTTPAddress: http://host.docker.internal:3000/api/v1/internal/ingest/auth
+
+paths:
+  "~^live/[a-f0-9]{32}$":
+    source: publisher

@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1836.0240000000001 424.1832142857143" width="1836.0240000000001" height="424.1832142857143" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="Admin" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="1a. Start Live" points="252.46700000000007,61.5 372.461,61.5 372.461,51 464.3230000000001,51 464.3230000000001,105.30000000000001 483.40000000000003,105.30000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="1b. STARTING + Session sN + Outbox" points="588.335,106.53 619.0400000000001,106.53 619.0400000000001,68.40821428571428 825.19,68.40821428571428 825.19,132.7214285714286 837.19,132.7214285714286" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Ingest" data-to="MinIO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="2. Push Live .m3u8 + .ts" points="184.949,143.16750000000002 279.755,143.16750000000002 279.755,276.4332142857143 468.13800000000003,276.4332142857143 468.13800000000003,292.3582142857143 764.842,292.3582142857143 764.842,301.7125000000001 776.842,301.7125000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Ingest" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="3a. Internal Ready Hook" points="184.949,130.8675 220.949,130.8675 220.949,117.60000000000002 483.40000000000003,117.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="3b. Fenced Mark LIVE + Outbox" points="588.335,113.91 631.0400000000001,113.91 631.0400000000001,101.70821428571429 813.19,101.70821428571429 813.19,139.99285714285716 837.19,139.99285714285716" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Detector" data-to="MinIO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="4a. 5s Check .m3u8 + .ts" points="561.302,243.37500000000003 597.302,243.37500000000003 597.302,270.1332142857143 764.842,270.1332142857143 764.842,288.98750000000007 776.842,288.98750000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Detector" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="4b. Fenced Mark LIVE + Outbox" points="561.302,224.925 597.3020000000001,224.925 597.3020000000001,201.6082142857143 813.19,201.6082142857143 813.19,161.80714285714288 837.19,161.80714285714288" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Detector" data-to="DB" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="Async: 180s Timeout -&gt; OFFLINE + Outbox" points="561.302,234.15 597.3020000000001,234.15 597.3020000000001,234.9082142857143 825.19,234.9082142857143 825.19,169.07857142857145 837.19,169.07857142857145" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Admin" data-to="API" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="Async: Stop Live Anytime" points="252.46700000000007,73.80000000000001 288.4670000000001,73.80000000000001 288.4670000000001,84.30000000000001 452.3230000000001,84.30000000000001 452.3230000000001,111.45000000000002 483.40000000000003,111.45000000000002" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="Async: Mark OFFLINE + Outbox" points="588.335,121.28999999999999 617.258,121.28999999999999 617.258,135.0082142857143 801.19,135.0082142857143 801.19,147.26428571428573 837.19,147.26428571428573" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DB" data-to="Kafka" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="5. Relay Poll" points="937.6790000000001,150.9 1100.353,150.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Kafka" data-to="Sync" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="6. Live Event" points="1176.3890000000001,150.9 1342.6270000000002,150.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sync" data-to="RedisLive" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="7a. Add or Remove ID" points="1465.3460000000002,144.75 1501.3460000000002,144.75 1501.3460000000002,112.20821428571429 1663.6600000000003,112.20821428571429" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Sync" data-to="ES" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="7b. Update Search" points="1465.3460000000002,157.05 1501.3460000000002,157.05 1501.3460000000002,191.1082142857143 1663.6600000000003,191.1082142857143" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="User" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="8. Ask Play" points="235.55900000000003,334.5457142857143 259.559,334.5457142857143 259.559,298.4332142857143 365.677,298.4332142857143 365.677,123.75 483.40000000000003,123.75" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="9a. Verify liveState=LIVE" points="588.335,128.67000000000002 605.258,128.67000000000002 605.258,168.30821428571429 801.19,168.30821428571429 801.19,154.5357142857143 837.19,154.5357142857143" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="User" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="9b. Signed Link" points="483.40000000000003,129.9 377.677,129.9 377.677,331.7332142857143 271.559,331.7332142857143 271.559,343.7707142857143 235.55900000000003,343.7707142857143" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="User" data-to="Edge" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="10. Live .m3u8 no-cache / .ts 5m" points="235.55900000000003,352.9957142857143 279.4549999999999,352.9957142857143 279.4549999999999,365.03321428571434 483.40000000000003,365.03321428571434" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Edge" data-to="MinIO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="11. Cache Miss Fetch" points="594.2629999999999,365.03321428571434 764.842,365.03321428571434 764.842,314.43750000000006 776.842,314.43750000000006" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="Admin" data-to="API" data-label="1a. Start Live">
+  <rect x="380.461" y="35" width="75.86200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="418.392" y="50.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">1a. Start Live</text>
+</g>
+<g class="edge-label" data-from="API" data-to="DB" data-label="1b. STARTING + Session sN + Outbox">
+  <rect x="628.4680000000001" y="52.40821428571429" width="188.72199999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="722.8290000000001" y="67.55821428571429" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">1b. STARTING + Session sN + Outbox</text>
+</g>
+<g class="edge-label" data-from="Ingest" data-to="MinIO" data-label="2. Push Live .m3u8 + .ts">
+  <rect x="476.13800000000003" y="276.3582142857143" width="125.16399999999999" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="538.72" y="291.5082142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">2. Push Live .m3u8 + .ts</text>
+</g>
+<g class="edge-label" data-from="Ingest" data-to="API" data-label="3a. Internal Ready Hook">
+  <rect x="228.949" y="101.60000000000002" width="128.72800000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="293.31300000000005" y="116.75000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">3a. Internal Ready Hook</text>
+</g>
+<g class="edge-label" data-from="API" data-to="DB" data-label="3b. Fenced Mark LIVE + Outbox">
+  <rect x="639.0400000000001" y="85.70821428571429" width="166.15" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="722.1150000000001" y="100.8582142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">3b. Fenced Mark LIVE + Outbox</text>
+</g>
+<g class="edge-label" data-from="Detector" data-to="MinIO" data-label="4a. 5s Check .m3u8 + .ts">
+  <rect x="605.302" y="254.13321428571427" width="127.53999999999999" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="669.072" y="269.2832142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">4a. 5s Check .m3u8 + .ts</text>
+</g>
+<g class="edge-label" data-from="Detector" data-to="DB" data-label="4b. Fenced Mark LIVE + Outbox">
+  <rect x="639.0400000000001" y="185.6082142857143" width="166.15" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="722.1150000000001" y="200.7582142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">4b. Fenced Mark LIVE + Outbox</text>
+</g>
+<g class="edge-label" data-from="Detector" data-to="DB" data-label="Async: 180s Timeout -&gt; OFFLINE + Outbox">
+  <rect x="605.3020000000001" y="218.9082142857143" width="211.88799999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="711.2460000000001" y="234.0582142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Async: 180s Timeout -&gt; OFFLINE + Outbox</text>
+</g>
+<g class="edge-label" data-from="Admin" data-to="API" data-label="Async: Stop Live Anytime">
+  <rect x="296.4670000000001" y="68.30000000000001" width="135.856" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="364.3950000000001" y="83.45000000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Async: Stop Live Anytime</text>
+</g>
+<g class="edge-label" data-from="API" data-to="DB" data-label="Async: Mark OFFLINE + Outbox">
+  <rect x="625.258" y="119.0082142857143" width="167.932" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="709.224" y="134.1582142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Async: Mark OFFLINE + Outbox</text>
+</g>
+<g class="edge-label" data-from="DB" data-to="Kafka" data-label="5. Relay Poll">
+  <rect x="981.6790000000001" y="134.9" width="74.674" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1019.0160000000001" y="150.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">5. Relay Poll</text>
+</g>
+<g class="edge-label" data-from="Kafka" data-to="Sync" data-label="6. Live Event">
+  <rect x="1220.3890000000001" y="134.9" width="78.23800000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1259.508" y="150.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">6. Live Event</text>
+</g>
+<g class="edge-label" data-from="Sync" data-to="RedisLive" data-label="7a. Add or Remove ID">
+  <rect x="1509.3460000000002" y="96.2082142857143" width="116.25399999999999" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1567.4730000000002" y="111.35821428571431" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">7a. Add or Remove ID</text>
+</g>
+<g class="edge-label" data-from="Sync" data-to="ES" data-label="7b. Update Search">
+  <rect x="1509.3460000000005" y="175.1082142857143" width="104.37400000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1561.5330000000004" y="190.2582142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">7b. Update Search</text>
+</g>
+<g class="edge-label" data-from="User" data-to="API" data-label="8. Ask Play">
+  <rect x="287.755" y="282.4332142857143" width="69.92200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="322.716" y="297.5832142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">8. Ask Play</text>
+</g>
+<g class="edge-label" data-from="API" data-to="DB" data-label="9a. Verify liveState=LIVE">
+  <rect x="659.1160000000001" y="152.30821428571429" width="134.074" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="726.1530000000001" y="167.4582142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">9a. Verify liveState=LIVE</text>
+</g>
+<g class="edge-label" data-from="API" data-to="User" data-label="9b. Signed Link">
+  <rect x="279.559" y="315.7332142857143" width="90.11800000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="324.61800000000005" y="330.8832142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">9b. Signed Link</text>
+</g>
+<g class="edge-label" data-from="User" data-to="Edge" data-label="10. Live .m3u8 no-cache / .ts 5m">
+  <rect x="287.4549999999999" y="349.03321428571434" width="159.022" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="366.9659999999999" y="364.1832142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">10. Live .m3u8 no-cache / .ts 5m</text>
+</g>
+<g class="edge-label" data-from="Edge" data-to="MinIO" data-label="11. Cache Miss Fetch">
+  <rect x="645.3399999999999" y="349.03321428571434" width="111.50200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="701.0909999999999" y="364.1832142857143" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">11. Cache Miss Fetch</text>
+</g>
+<g class="node" data-id="Admin" data-label="Admin UI" data-shape="rectangle">
+  <rect x="160.87000000000006" y="49.199999999999996" width="91.59700000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="206.66850000000005" y="67.65" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Admin UI</text>
+</g>
+<g class="node" data-id="API" data-label="Fastify API" data-shape="rectangle">
+  <rect x="483.40000000000003" y="99.15" width="104.93499999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="535.8675000000001" y="117.60000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Fastify API</text>
+</g>
+<g class="node" data-id="DB" data-label="MongoDB" data-shape="cylinder">
+  <rect x="837.19" y="132.45000000000002" width="100.489" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="837.19" y1="132.45000000000002" x2="837.19" y2="169.35000000000002" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="937.6790000000001" y1="132.45000000000002" x2="937.6790000000001" y2="169.35000000000002" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="887.4345000000001" cy="169.35000000000002" rx="50.2445" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="887.4345000000001" cy="132.45000000000002" rx="50.2445" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="887.4345000000001" y="150.90000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MongoDB</text>
+</g>
+<g class="node" data-id="Ingest" data-label="Camera / Ingestor" data-shape="rectangle">
+  <rect x="40" y="118.56750000000002" width="144.949" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="112.4745" y="137.01750000000004" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Camera / Ingestor</text>
+</g>
+<g class="node" data-id="MinIO" data-label="MinIO Storage" data-shape="cylinder">
+  <rect x="776.842" y="283.26250000000005" width="124.94200000000001" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="776.842" y1="283.26250000000005" x2="776.842" y2="320.1625" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="901.784" y1="283.26250000000005" x2="901.784" y2="320.1625" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="839.313" cy="320.1625" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="839.313" cy="283.26250000000005" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="839.313" y="301.71250000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MinIO Storage</text>
+</g>
+<g class="node" data-id="Detector" data-label="Live Monitor Sweeper" data-shape="rectangle">
+  <rect x="389.677" y="215.70000000000002" width="171.625" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="475.4895" y="234.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Live Monitor Sweeper</text>
+</g>
+<g class="node" data-id="Kafka" data-label="Kafka" data-shape="rectangle">
+  <rect x="1100.353" y="132.45000000000002" width="76.036" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1138.371" y="150.90000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Kafka</text>
+</g>
+<g class="node" data-id="Sync" data-label="Sync Service" data-shape="rectangle">
+  <rect x="1342.6270000000002" y="132.45000000000002" width="122.71900000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1403.9865000000002" y="150.90000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Sync Service</text>
+</g>
+<g class="node" data-id="RedisLive" data-label="Redis Live Set" data-shape="cylinder">
+  <rect x="1663.6600000000003" y="93.7582142857143" width="126.424" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1663.6600000000003" y1="93.7582142857143" x2="1663.6600000000003" y2="130.6582142857143" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1790.0840000000003" y1="93.7582142857143" x2="1790.0840000000003" y2="130.6582142857143" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1726.8720000000003" cy="130.6582142857143" rx="63.212" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1726.8720000000003" cy="93.7582142857143" rx="63.212" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1726.8720000000003" y="112.2082142857143" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Redis Live Set</text>
+</g>
+<g class="node" data-id="ES" data-label="Elasticsearch" data-shape="cylinder">
+  <rect x="1663.6600000000003" y="172.6582142857143" width="124.94200000000001" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1663.6600000000003" y1="172.6582142857143" x2="1663.6600000000003" y2="209.5582142857143" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1788.6020000000003" y1="172.6582142857143" x2="1788.6020000000003" y2="209.5582142857143" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1726.1310000000003" cy="209.5582142857143" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1726.1310000000003" cy="172.6582142857143" rx="62.471000000000004" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1726.1310000000003" y="191.10821428571433" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Elasticsearch</text>
+</g>
+<g class="node" data-id="User" data-label="Viewer App" data-shape="rectangle">
+  <rect x="126.17800000000003" y="325.3207142857143" width="109.381" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="180.86850000000004" y="343.7707142857143" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Viewer App</text>
+</g>
+<g class="node" data-id="Edge" data-label="Nginx / CDN" data-shape="rectangle">
+  <rect x="483.40000000000003" y="346.58321428571435" width="110.86299999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="538.8315" y="365.03321428571434" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Nginx / CDN</text>
+</g>
+</svg>
